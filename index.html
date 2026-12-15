@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viviane Marques Paiva · Gestão de Contratos, Engenharia & Power BI</title>
+<meta name="claude:search" content="Portfólio profissional de Viviane Marques Paiva, engenheira civil especialista em Gestão de Contratos, Controles e Power BI / Business Intelligence. Página web de uma página com hero, resumo, linha do tempo de experiência, habilidades, formação e contato. Visual moderno e elegante em azul e branco, estilo site de currículo online de um só scroll.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f8fb;
+    --surface:#ffffff;
+    --ink:#0e1b2c;
+    --ink-soft:#44546a;
+    --ink-faint:#71809a;
+    --line:#e6e9f0;
+    --brand:#1d4ed8;
+    --brand-2:#0ea5a3;
+    --brand-deep:#0b2545;
+    --accent-soft:#eaf0ff;
+    --shadow:0 18px 40px -22px rgba(13,30,58,.35);
+    --shadow-sm:0 6px 18px -10px rgba(13,30,58,.4);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.brand-font{font-family:'Sora',sans-serif;line-height:1.15;letter-spacing:-.02em}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1120px,92vw);margin:0 auto}
+  section{padding:clamp(56px,9vw,110px) 0}
+
+  /* NAV */
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(12px);
+    background:rgba(247,248,251,.82);
+    border-bottom:1px solid transparent;
+    transition:border-color .3s, background .3s;
+  }
+  header.nav.scrolled{border-color:var(--line);background:rgba(247,248,251,.92)}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;height:70px}
+  .logo{display:flex;align-items:center;gap:11px;font-family:'Sora';font-weight:700;font-size:1.02rem}
+  .logo .mark{
+    width:38px;height:38px;border-radius:11px;flex:none;
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    color:#fff;display:grid;place-items:center;font-size:.92rem;font-weight:700;
+    box-shadow:var(--shadow-sm);
+  }
+  .nav-links{display:flex;gap:30px;align-items:center}
+  .nav-links a{font-size:.92rem;color:var(--ink-soft);font-weight:500;transition:color .2s;position:relative}
+  .nav-links a:hover{color:var(--brand)}
+  .nav-cta{
+    padding:10px 20px;border-radius:999px;background:var(--ink);color:#fff !important;
+    font-weight:600;font-size:.88rem;transition:transform .2s, box-shadow .2s;
+  }
+  .nav-cta:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+  .burger{display:none;flex-direction:column;gap:5px;background:none;border:0;cursor:pointer;padding:8px}
+  .burger span{width:24px;height:2px;background:var(--ink);border-radius:2px;transition:.3s}
+
+  /* HERO */
+  .hero{position:relative;padding-top:clamp(40px,6vw,70px);overflow:hidden}
+  .hero-glow{position:absolute;inset:0;z-index:0;pointer-events:none}
+  .hero-glow::before,.hero-glow::after{content:"";position:absolute;border-radius:50%;filter:blur(90px);opacity:.5}
+  .hero-glow::before{width:460px;height:460px;background:#c7d6ff;top:-140px;right:-80px}
+  .hero-glow::after{width:380px;height:380px;background:#b9f0ee;bottom:-160px;left:-90px}
+  .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.25fr .9fr;gap:clamp(30px,5vw,70px);align-items:center}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--brand);background:var(--accent-soft);
+    padding:7px 15px;border-radius:999px;margin-bottom:22px;
+  }
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--brand-2);box-shadow:0 0 0 4px rgba(14,165,163,.18)}
+  .hero h1{font-size:clamp(2.3rem,5.2vw,3.7rem);font-weight:800;margin-bottom:18px}
+  .hero h1 .grad{background:linear-gradient(120deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .role{font-family:'Sora';font-size:clamp(1rem,2.2vw,1.3rem);color:var(--ink-soft);font-weight:500;margin-bottom:20px}
+  .hero p.lead{font-size:1.05rem;color:var(--ink-soft);max-width:48ch;margin-bottom:30px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:28px}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;padding:14px 26px;border-radius:999px;font-weight:600;
+    font-size:.95rem;transition:transform .2s, box-shadow .2s, background .2s;cursor:pointer;border:0;
+  }
+  .btn-primary{background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#fff;box-shadow:var(--shadow-sm)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+  .btn-ghost:hover{transform:translateY(-2px);border-color:var(--brand);color:var(--brand)}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:20px;font-size:.9rem;color:var(--ink-faint)}
+  .hero-meta span{display:inline-flex;align-items:center;gap:7px}
+  .hero-meta svg{width:16px;height:16px;stroke:var(--brand);flex:none}
+
+  /* HERO CARD */
+  .hero-card{
+    position:relative;background:var(--surface);border:1px solid var(--line);border-radius:26px;
+    padding:30px;box-shadow:var(--shadow);
+  }
+  .avatar{
+    width:96px;height:96px;border-radius:24px;margin-bottom:20px;
+    background:linear-gradient(135deg,var(--brand-deep),var(--brand));
+    color:#fff;display:grid;place-items:center;font-family:'Sora';font-weight:700;font-size:2rem;
+    box-shadow:var(--shadow-sm);
+  }
+  .hero-card h3{font-size:1.15rem;margin-bottom:4px}
+  .hero-card .sub{font-size:.9rem;color:var(--ink-faint);margin-bottom:22px}
+  .mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .mini-stat{background:var(--bg);border-radius:14px;padding:16px}
+  .mini-stat b{font-family:'Sora';font-size:1.5rem;display:block;color:var(--brand-deep)}
+  .mini-stat small{font-size:.76rem;color:var(--ink-faint);line-height:1.3;display:block;margin-top:2px}
+
+  /* STАТ STRIP */
+  .clients{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface)}
+  .clients .wrap{display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,60px);flex-wrap:wrap;padding:30px 0}
+  .clients .label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
+  .clients .name{font-family:'Sora';font-weight:700;font-size:clamp(1.05rem,2.4vw,1.5rem);color:var(--ink);opacity:.55;transition:opacity .25s}
+  .clients .name:hover{opacity:1;color:var(--brand)}
+
+  /* SECTION HEADINGS */
+  .sec-head{max-width:620px;margin-bottom:clamp(34px,5vw,56px)}
+  .sec-tag{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brand-2);margin-bottom:12px;display:block}
+  .sec-head h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:700;margin-bottom:14px}
+  .sec-head p{color:var(--ink-soft);font-size:1.03rem}
+
+  /* ABOUT */
+  .about-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(30px,5vw,60px);align-items:start}
+  .about-text p{color:var(--ink-soft);margin-bottom:18px;font-size:1.04rem}
+  .about-text strong{color:var(--ink);font-weight:600}
+  .about-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow-sm)}
+  .about-panel h4{font-family:'Sora';font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:18px}
+  .fact{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+  .fact:first-of-type{border-top:0;padding-top:0}
+  .fact .ic{width:40px;height:40px;border-radius:11px;background:var(--accent-soft);display:grid;place-items:center;flex:none}
+  .fact .ic svg{width:19px;height:19px;stroke:var(--brand)}
+  .fact b{font-family:'Sora';font-size:.96rem;display:block}
+  .fact small{color:var(--ink-faint);font-size:.85rem}
+
+  /* TIMELINE */
+  .timeline{position:relative;margin-top:10px}
+  .tl-item{position:relative;padding-left:40px;padding-bottom:38px}
+  .tl-item:last-child{padding-bottom:0}
+  .tl-item::before{content:"";position:absolute;left:11px;top:26px;bottom:-4px;width:2px;background:var(--line)}
+  .tl-item:last-child::before{display:none}
+  .tl-item::after{content:"";position:absolute;left:4px;top:8px;width:16px;height:16px;border-radius:50%;
+    background:var(--surface);border:3px solid var(--brand);box-shadow:0 0 0 4px var(--accent-soft)}
+  .tl-item.current::after{background:var(--brand-2);border-color:var(--brand-2);box-shadow:0 0 0 4px rgba(14,165,163,.22)}
+  .tl-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;box-shadow:var(--shadow-sm);transition:transform .25s, box-shadow .25s}
+  .tl-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .tl-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+  .tl-role{font-family:'Sora';font-size:1.12rem;font-weight:600}
+  .tl-period{font-size:.82rem;font-weight:600;color:var(--brand);background:var(--accent-soft);padding:4px 12px;border-radius:999px;white-space:nowrap}
+  .tl-org{font-size:.92rem;color:var(--ink-faint);font-weight:500;margin-bottom:14px}
+  .tl-card ul{list-style:none;display:grid;gap:9px}
+  .tl-card li{position:relative;padding-left:22px;font-size:.95rem;color:var(--ink-soft)}
+  .tl-card li::before{content:"";position:absolute;left:3px;top:9px;width:7px;height:7px;border-radius:2px;background:var(--brand-2);transform:rotate(45deg)}
+  .tag-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+  .chip{font-size:.74rem;font-weight:600;color:var(--ink-soft);background:var(--bg);border:1px solid var(--line);padding:4px 11px;border-radius:999px}
+
+  /* SKILLS */
+  .skills{background:linear-gradient(180deg,var(--surface),#f2f5fb);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+  .skill-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow-sm);transition:transform .25s}
+  .skill-card:hover{transform:translateY(-4px)}
+  .skill-card .ic-big{width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center;margin-bottom:16px}
+  .skill-card .ic-big svg{width:23px;height:23px;stroke:#fff}
+  .skill-card h4{font-family:'Sora';font-size:1.08rem;margin-bottom:12px}
+  .skill-card ul{list-style:none;display:flex;flex-wrap:wrap;gap:7px}
+  .skill-card li{font-size:.82rem;font-weight:500;color:var(--ink-soft);background:var(--bg);border:1px solid var(--line);padding:5px 12px;border-radius:999px}
+
+  /* EDUCATION */
+  .edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .edu-col h3{font-family:'Sora';font-size:1.1rem;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+  .edu-col h3 svg{width:20px;height:20px;stroke:var(--brand)}
+  .edu-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;box-shadow:var(--shadow-sm)}
+  .edu-item b{font-family:'Sora';font-size:.96rem;display:block;margin-bottom:2px}
+  .edu-item small{color:var(--ink-faint);font-size:.84rem}
+  .course-list{display:grid;gap:9px}
+  .course-list div{display:flex;gap:11px;font-size:.92rem;color:var(--ink-soft);align-items:flex-start}
+  .course-list svg{width:17px;height:17px;stroke:var(--brand-2);flex:none;margin-top:3px}
+
+  /* CONTACT */
+  .contact{background:var(--brand-deep);color:#fff;position:relative;overflow:hidden}
+  .contact::before{content:"";position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(14,165,163,.4),transparent 70%);top:-200px;right:-100px}
+  .contact::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(29,78,216,.45),transparent 70%);bottom:-180px;left:-80px}
+  .contact .wrap{position:relative;z-index:1;text-align:center}
+  .contact .sec-tag{color:var(--brand-2)}
+  .contact h2{font-size:clamp(1.9rem,4.5vw,2.8rem);margin-bottom:16px}
+  .contact p{color:#b9c6dd;max-width:50ch;margin:0 auto 34px;font-size:1.05rem}
+  .contact-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:820px;margin:0 auto 36px}
+  .c-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:22px;transition:transform .25s, background .25s;display:block}
+  .c-card:hover{transform:translateY(-4px);background:rgba(255,255,255,.12)}
+  .c-card .ic{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.1);display:grid;place-items:center;margin:0 auto 12px}
+  .c-card .ic svg{width:21px;height:21px;stroke:#fff}
+  .c-card b{font-family:'Sora';font-size:.95rem;display:block;margin-bottom:3px}
+  .c-card small{color:#9fb0ca;font-size:.82rem;word-break:break-word}
+  .copy-note{font-size:.8rem;color:#8396b3;min-height:1.2em}
+
+  /* FOOTER */
+  footer.site{background:#071a33;color:#8396b3;padding:30px 0;text-align:center;font-size:.86rem}
+  footer.site a{color:#b9c6dd}
+  footer.site a:hover{color:#fff}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.22,.9,.3,1), transform .7s cubic-bezier(.22,.9,.3,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media(max-width:860px){
+    .hero-grid{grid-template-columns:1fr}
+    .hero-card{order:-1;max-width:420px}
+    .about-grid{grid-template-columns:1fr}
+    .edu-grid{grid-template-columns:1fr}
+    .nav-links{
+      position:fixed;inset:70px 0 auto 0;background:var(--surface);flex-direction:column;gap:0;
+      padding:10px 0;border-bottom:1px solid var(--line);box-shadow:var(--shadow);
+      transform:translateY(-130%);transition:transform .35s;
+    }
+    .nav-links.open{transform:translateY(0)}
+    .nav-links a{padding:13px 24px;width:100%;font-size:1rem}
+    .nav-links .nav-cta{margin:10px 24px;text-align:center}
+    .burger{display:flex}
+    .burger.active span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+    .burger.active span:nth-child(2){opacity:0}
+    .burger.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a href="#top" class="logo"><span class="mark">VP</span> Viviane Paiva</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#sobre">Sobre</a>
+      <a href="#experiencia">Experiência</a>
+      <a href="#habilidades">Habilidades</a>
+      <a href="#formacao">Formação</a>
+      <a href="#contato" class="nav-cta">Contato</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-glow"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-left reveal">
+      <span class="eyebrow"><span class="dot"></span> Disponível para novos projetos</span>
+      <h1>Viviane <span class="grad">Marques Paiva</span></h1>
+      <p class="role">Gestão de Contratos · Engenharia Civil · Controles & Power BI</p>
+      <p class="lead">Transformo dados brutos em decisões estratégicas. Mais de 8 anos conectando engenharia, gestão de contratos e Business Intelligence para clientes de grande porte.</p>
+      <div class="hero-actions">
+        <a href="#contato" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6l-10 7L2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+          Entre em contato
+        </a>
+        <a href="https://www.linkedin.com/in/viviengcivil" target="_blank" rel="noopener" class="btn btn-ghost">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.82-2.05 3.75-2.05C20.2 8.65 21 11 21 14.1V21h-4v-6.1c0-1.45-.03-3.3-2-3.3-2 0-2.3 1.57-2.3 3.2V21H9z"/></svg>
+          LinkedIn
+        </a>
+      </div>
+      <div class="hero-meta">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> Contagem / MG · Brasil</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Disponível p/ viagens e mudança</span>
+      </div>
+    </div>
+
+    <aside class="hero-card reveal">
+      <div class="avatar">VP</div>
+      <h3>Viviane Marques Paiva</h3>
+      <p class="sub">Consultora de Power BI & Engenharia</p>
+      <div class="mini-stats">
+        <div class="mini-stat"><b>8+</b><small>anos de experiência</small></div>
+        <div class="mini-stat"><b>R$15M+</b><small>em contratos geridos</small></div>
+        <div class="mini-stat"><b>BI</b><small>Pós-graduação PUC Minas</small></div>
+        <div class="mini-stat"><b>ISO 9001</b><small>gestão de procedimentos</small></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<div class="clients reveal">
+  <div class="wrap">
+    <span class="label">Experiência com grandes clientes</span>
+    <span class="name">Vale</span>
+    <span class="name">Kinross</span>
+    <span class="name">AngloGold Ashanti</span>
+    <span class="name">Direcional</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="sobre">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">Sobre mim</span>
+      <h2>Engenharia e dados, lado a lado</h2>
+      <p>Da obra ao dashboard — uma trajetória construída na interseção entre a técnica da engenharia e a inteligência dos dados.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>Sou <strong>Engenheira Civil</strong> com pós-graduação em <strong>Engenharia de Orçamento e Business Intelligence</strong> pela PUC Minas. Ao longo de mais de 8 anos, atuei em serviços de engenharia, gestão de contratos, controles em Power BI, projetos e rotinas administrativas.</p>
+        <p>Tenho experiência sólida na <strong>gestão de contratos de curto, médio e longo prazo</strong>, alcançando valores acima de <strong>R$ 15 milhões</strong> para clientes de pequeno, médio e grande porte, como Vale e Kinross.</p>
+        <p>Meu diferencial é <strong>estruturar controles e informações</strong> por meio do Power BI — transformando dados brutos em painéis visuais, interativos e compreensíveis, que apoiam decisões estratégicas, monitoram cláusulas, prazos, aditivos e o avanço físico-financeiro dos projetos.</p>
+      </div>
+      <div class="about-panel reveal">
+        <h4>Em resumo</h4>
+        <div class="fact">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15l3-4 3 2 4-6"/></svg></div>
+          <div><b>Business Intelligence</b><small>Dashboards e relatórios que orientam decisões</small></div>
+        </div>
+        <div class="fact">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <div><b>Gestão de Contratos</b><small>Saldos, aditivos, prazos e medições</small></div>
+        </div>
+        <div class="fact">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M2 20h20"/><path d="M12 2L4 8v12h16V8z"/><path d="M9 20v-6h6v6"/></svg></div>
+          <div><b>Engenharia Civil</b><small>Orçamentos, ARTs, medições e projetos</small></div>
+        </div>
+        <div class="fact">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></div>
+          <div><b>Interface multidisciplinar</b><small>Planejamento, orçamento e clientes</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experiencia" style="background:linear-gradient(180deg,#fff,var(--bg));border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">Trajetória</span>
+      <h2>Experiência profissional</h2>
+      <p>Uma linha do tempo de projetos onde dados, contratos e engenharia se encontram.</p>
+    </div>
+    <div class="timeline">
+
+      <div class="tl-item current reveal">
+        <div class="tl-card">
+          <div class="tl-top">
+            <span class="tl-role">Consultora Autônoma · Power BI & Engenharia</span>
+            <span class="tl-period">2025 — Atual</span>
+          </div>
+          <div class="tl-org">Projeto — Atendimento à AngloGold Ashanti</div>
+          <ul>
+            <li>Estruturação dos controles e informações por meio do Power BI.</li>
+            <li>Transformação de dados brutos em informações visuais interativas para análise, monitoramento e decisões estratégicas.</li>
+            <li>Criação de relatórios e painéis (dashboards) a partir de diversas fontes de dados.</li>
+            <li>Interface com times multidisciplinares.</li>
+          </ul>
+          <div class="tag-row"><span class="chip">Power BI</span><span class="chip">Dashboards</span><span class="chip">Mineração</span></div>
+        </div>
+      </div>
+
+      <div class="tl-item reveal">
+        <div class="tl-card">
+          <div class="tl-top">
+            <span class="tl-role">Analista de Engenharia</span>
+            <span class="tl-period">2022 — 2025</span>
+          </div>
+          <div class="tl-org">TRENG — Consultoria e Tecnologia em Projetos</div>
+          <ul>
+            <li>Atividades administrativas e de planejamento junto à gerência de contratos.</li>
+            <li>Andamento de contratos de curto, médio e longo prazo, acima de R$ 15 milhões.</li>
+            <li>Criação de dashboards em Power BI, relatórios em Excel e gestão de indicadores e medições.</li>
+            <li>Controle do saldo do projeto e acompanhamento de cláusulas, prazos, aditivos e reajustes.</li>
+            <li>Elaboração e emissão de ARTs e atestados técnicos; gestão em atendimento à ISO 9001.</li>
+            <li>Construção de site e controles em Microsoft SharePoint para maior assertividade nas decisões.</li>
+          </ul>
+          <div class="tag-row"><span class="chip">Gestão de Contratos</span><span class="chip">Power BI</span><span class="chip">SharePoint</span><span class="chip">ISO 9001</span><span class="chip">Vale · Kinross</span></div>
+        </div>
+      </div>
+
+      <div class="tl-item reveal">
+        <div class="tl-card">
+          <div class="tl-top">
+            <span class="tl-role">Secretária Escolar · Agente Comunitário de Saúde</span>
+            <span class="tl-period">2019 — 2026</span>
+          </div>
+          <div class="tl-org">Prefeitura — Município de Contagem</div>
+          <ul>
+            <li>Atendimento às pessoas e serviços administrativos de secretaria (2025–2026).</li>
+            <li>Atendimento e acompanhamento junto à comunidade como Agente de Saúde (2019–2022).</li>
+          </ul>
+          <div class="tag-row"><span class="chip">Administrativo</span><span class="chip">Atendimento</span></div>
+        </div>
+      </div>
+
+      <div class="tl-item reveal">
+        <div class="tl-card">
+          <div class="tl-top">
+            <span class="tl-role">Estagiária de Engenharia Civil · Aux. Administrativo</span>
+            <span class="tl-period">2011 — 2017</span>
+          </div>
+          <div class="tl-org">Prisma Engenharia e Topografia</div>
+          <ul>
+            <li>Levantamento de quantitativos, elaboração de orçamentos, cotações e medições.</li>
+            <li>Acompanhamento de obra e atuação com licitações em geral.</li>
+            <li>Rotinas de escritório, atendimento e elaboração de controles via Excel.</li>
+          </ul>
+          <div class="tag-row"><span class="chip">Orçamentos</span><span class="chip">Medições</span><span class="chip">Licitações</span></div>
+        </div>
+      </div>
+
+      <div class="tl-item reveal">
+        <div class="tl-card">
+          <div class="tl-top">
+            <span class="tl-role">Estagiária de Engenharia e Matemática</span>
+            <span class="tl-period">2006 — 2013</span>
+          </div>
+          <div class="tl-org">Toshiba do Brasil · CDL Engenharia · Escolas</div>
+          <ul>
+            <li>Inspeção de recebimento de materiais e manutenção de disjuntores de média tensão.</li>
+            <li>Projetos hidráulicos residenciais e prediais (água fria e quente) em AutoCAD.</li>
+            <li>Atuações de ensino relacionadas ao curso de Matemática.</li>
+          </ul>
+          <div class="tag-row"><span class="chip">AutoCAD</span><span class="chip">Projetos Hidráulicos</span><span class="chip">Eletromecânica</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="habilidades" class="skills">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">Competências</span>
+      <h2>Ferramentas & especialidades</h2>
+      <p>A combinação técnica que conecta a gestão de contratos à inteligência de dados.</p>
+    </div>
+    <div class="skill-grid">
+      <div class="skill-card reveal">
+        <div class="ic-big"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg></div>
+        <h4>BI & Dados</h4>
+        <ul>
+          <li>Power BI</li><li>Power Query</li><li>Linguagem M</li><li>Power Automate</li><li>Excel Avançado</li><li>VBA</li><li>Google Sheets</li><li>SQL (estudos)</li><li>Python (estudos)</li>
+        </ul>
+      </div>
+      <div class="skill-card reveal">
+        <div class="ic-big"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg></div>
+        <h4>Gestão de Contratos</h4>
+        <ul>
+          <li>Contratos curto/médio/longo prazo</li><li>Controle de saldos</li><li>Aditivos & reajustes</li><li>Medições</li><li>Indicadores & metas</li><li>ISO 9001</li>
+        </ul>
+      </div>
+      <div class="skill-card reveal">
+        <div class="ic-big"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M2 20h20"/><path d="M12 2L4 8v12h16V8z"/><path d="M9 20v-6h6v6"/></svg></div>
+        <h4>Engenharia & Projetos</h4>
+        <ul>
+          <li>Orçamentos</li><li>ARTs & atestados</li><li>AutoCAD 2D</li><li>MS Project</li><li>Ftool</li><li>CAD/TQS</li><li>Light Steel Framing</li>
+        </ul>
+      </div>
+      <div class="skill-card reveal">
+        <div class="ic-big"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <h4>Gestão & Relacionamento</h4>
+        <ul>
+          <li>SharePoint</li><li>Pacote Office</li><li>Gestão de conflitos</li><li>Atendimento a clientes</li><li>Times multidisciplinares</li><li>Planejamento</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="formacao">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">Base acadêmica</span>
+      <h2>Formação & qualificações</h2>
+      <p>Uma formação que une a engenharia, a matemática e a inteligência de negócios.</p>
+    </div>
+    <div class="edu-grid">
+      <div class="edu-col reveal">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1 2.5 3 6 3s6-2 6-3v-5"/></svg> Formação acadêmica</h3>
+        <div class="edu-item"><b>Pós-graduação · Engenharia de Orçamento e BI</b><small>PUC Minas · 2024</small></div>
+        <div class="edu-item"><b>Pós-graduação · Business Intelligence (disciplinas isoladas)</b><small>PUC Minas · 2021</small></div>
+        <div class="edu-item"><b>Graduação · Engenharia Civil</b><small>PUC Minas · 2017</small></div>
+        <div class="edu-item"><b>Graduação · Matemática (até o 6º período)</b><small>UFMG · 2010</small></div>
+        <div class="edu-item"><b>Técnico · Eletromecânica</b><small>CEFET-MG · 2006</small></div>
+        <div class="edu-item"><b>Inglês intermediário</b><small>Idioma</small></div>
+      </div>
+      <div class="edu-col reveal">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 2l2.4 7.4H22l-6 4.3 2.3 7.3L12 16.9 5.7 21l2.3-7.3-6-4.3h7.6z"/></svg> Cursos & certificações</h3>
+        <div class="course-list">
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Software Power BI (Databoard) e Imersão no Power BI — DATAB</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Excel Avançado, VBA e MS Project — The Best</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Google Planilhas e Macros · CAD/TQS básico</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Análise computacional de estruturas com Ftool — PUC Minas</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Projeto e Cálculo de Light Steel Framing — CBCA</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Gerenciamento de Projetos Aplicados a Transportes (MS Project) — PUC Minas</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Extensão: diagnóstico do 3º setor — Eng. PUC Minas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contato" class="contact">
+  <div class="wrap">
+    <span class="sec-tag reveal">Vamos conversar</span>
+    <h2 class="reveal">Pronta para o próximo projeto</h2>
+    <p class="reveal">Procura alguém que una engenharia, gestão de contratos e Business Intelligence? Vamos conversar sobre como posso ajudar seu time a decidir com mais clareza.</p>
+    <div class="contact-cards">
+      <a class="c-card reveal" href="mailto:vivianemarquespaiva@gmail.com" id="emailCard">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg></div>
+        <b>E-mail</b>
+        <small>vivianemarquespaiva@gmail.com</small>
+      </a>
+      <a class="c-card reveal" href="tel:+5531985729185" id="phoneCard">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/></svg></div>
+        <b>Telefone</b>
+        <small>(31) 98572-9185</small>
+      </a>
+      <a class="c-card reveal" href="https://www.linkedin.com/in/viviengcivil" target="_blank" rel="noopener">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.82-2.05 3.75-2.05C20.2 8.65 21 11 21 14.1V21h-4v-6.1c0-1.45-.03-3.3-2-3.3-2 0-2.3 1.57-2.3 3.2V21H9z"/></svg></div>
+        <b>LinkedIn</b>
+        <small>/in/viviengcivil</small>
+      </a>
+    </div>
+    <div class="copy-note reveal" id="copyNote"></div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    © <span id="year"></span> Viviane Marques Paiva · Gestão de Contratos · Engenharia · Power BI &nbsp;·&nbsp; Contagem / MG
+  </div>
+</footer>
+
+<script>
+  // Year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Nav scroll state
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 10));
+
+  // Mobile menu
+  const burger = document.getElementById('burger');
+  const links = document.getElementById('navLinks');
+  burger.addEventListener('click', () => {
+    burger.classList.toggle('active');
+    links.classList.toggle('open');
+  });
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    burger.classList.remove('active'); links.classList.remove('open');
+  }));
+
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Copy-to-clipboard fallback for email / phone (mailto/tel may not open in some viewers)
+  function copyFallback(card, value, label) {
+    card.addEventListener('click', async (ev) => {
+      // let native mailto/tel try; also offer copy
+      try {
+        await navigator.clipboard.writeText(value);
+        const note = document.getElementById('copyNote');
+        note.textContent = label + ' copiado: ' + value;
+        clearTimeout(window.__ct); window.__ct = setTimeout(() => note.textContent = '', 3500);
+      } catch (e) { /* ignore */ }
+    });
+  }
+  copyFallback(document.getElementById('emailCard'), 'vivianemarquespaiva@gmail.com', 'E-mail');
+  copyFallback(document.getElementById('phoneCard'), '(31) 98572-9185', 'Telefone');
+</script>
+</body>
+</html>
