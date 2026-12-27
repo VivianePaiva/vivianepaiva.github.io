@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Impressão de receitas (demonstração)</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+  <style>
+    :root { --azul: #1b5592; --azul-fundo: #123c69; --azul-claro: #e6eff8; --mesa: #d9e2ec; --borda: #b9c6d3; --contorno: #7f93a8;
+            --texto: #17222e; --suave: #4b5b6b; --amarelo: #f0b92d; --perigo: #a32620; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Source Sans 3', 'Segoe UI', Arial, sans-serif; font-size: 16px; color: var(--texto); background: var(--mesa); }
+    [hidden] { display: none !important; }
+
+    /* ---------- tela ---------- */
+    .app { display: grid; grid-template-columns: 392px minmax(0, 1fr); height: 100vh; }
+    .painel { background: #fff; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+    .painel header { background: var(--azul); color: #fff; padding: 16px 16px 0; flex: none; }
+    .marca { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .painel h1 { font-size: 26px; line-height: 1.1; margin: 0; }
+    .marca span { font-size: 15px; }
+
+    button { font: inherit; font-size: 15px; padding: 9px 16px; border-radius: 6px; border: 1px solid var(--contorno); background: #fff; color: var(--texto); cursor: pointer; }
+    button:hover:not(:disabled) { background: var(--azul-claro); }
+    button.prim { background: var(--azul); color: #fff; border-color: var(--azul); flex: 1; font-weight: 700; }
+    button.prim:hover:not(:disabled) { background: var(--azul-fundo); }
+    button:disabled { background: #e3e8ed; border-color: #e3e8ed; color: #5a6774; cursor: default; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 1px; }
+    input[type=checkbox], input[type=radio] { accent-color: var(--azul); }
+
+    /* Abas em forma de aba de pasta: a ativa se junta ao painel branco */
+    .abas { display: flex; gap: 4px; }
+    .abas button { flex: 1; min-height: 44px; padding: 8px; font-size: 16px; font-weight: 600; border: 0; border-radius: 8px 8px 0 0; background: var(--azul-fundo); color: #fff; }
+    .abas button:hover:not(.ativa) { background: #0d2f54; }
+    .abas button.ativa, .abas button.ativa:hover { background: #fff; color: var(--azul); font-weight: 700; }
+    .abas button:focus-visible { outline-offset: -4px; }
+
+    .secao { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    .campo-busca { padding: 16px 16px 0; }
+    .busca { width: 100%; font: inherit; font-size: 17px; min-height: 46px; padding: 8px 12px; border: 2px solid var(--contorno); border-radius: 6px; }
+    .barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; }
+    .status { font-size: 14px; color: var(--suave); min-width: 0; overflow-wrap: anywhere; }
+    .novo { flex: none; padding: 7px 12px; border-color: var(--azul); color: var(--azul); font-weight: 600; }
+
+    .lista { flex: 1; overflow: auto; min-height: 170px; }
+    .item { display: flex; gap: 12px; padding: 9px 16px 8px; border-top: 1px solid #d5dde6; cursor: pointer; align-items: flex-start; }
+    .item:hover { background: #f3f7fb; }
+    .item.sel { background: var(--azul-claro); }
+    .item.foco { outline: 3px solid var(--amarelo); outline-offset: -3px; }
+    .item > input { margin: 2px 0 0; width: 20px; height: 20px; flex: none; cursor: pointer; }
+    .item .cont { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .item .nm { font-weight: 700; line-height: 1.25; }
+    .item .dt { font-size: 15px; line-height: 1.35; }
+    .item .info { font-size: 14px; line-height: 1.35; color: var(--suave); }
+    .item .botoes { display: flex; gap: 4px; margin: 0 0 -6px -8px; }
+    .item .botoes button { font-weight: 600; min-height: 32px; padding: 3px 8px; border: 0; background: none; color: var(--azul); }
+    .item .botoes button:hover { background: #d3e2f1; }
+    .item .botoes .apagar { margin-left: auto; color: var(--perigo); font-weight: 400; }
+    .item .botoes .apagar:hover { background: #f9dedb; }
+    .selo { display: inline-block; font-size: 14px; font-weight: 600; border-radius: 4px; padding: 1px 8px; margin: 3px 0 2px; }
+    .selo.vencida { background: #f9dedb; color: #8c1d18; }
+    .selo.perto { background: #fbe7ae; color: #5c4300; }
+
+    .campos { display: grid; gap: 6px; padding: 10px 16px; border-top: 1px solid var(--borda); }
+    .campos input { font: inherit; font-size: 15px; min-height: 38px; padding: 6px 10px; border: 1px solid var(--contorno); border-radius: 6px; }
+    .usar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .usar:empty { display: none; }
+    .usar button { padding: 6px 10px; text-align: left; color: var(--azul); border-color: var(--azul); }
+
+    /* Rodapé (opções + Imprimir) sempre visível, mesmo em tela pequena ou com zoom */
+    .rodape-painel { position: sticky; bottom: 0; z-index: 2; flex: none; background: #fff; margin-top: auto; border-top: 1px solid var(--borda);
+                     padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+    /* O desenho da folha mostra o que sai em cada metade */
+    .modo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .modo label { position: relative; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 10px; border: 2px solid var(--borda); border-radius: 6px;
+                  font-size: 15px; font-weight: 600; line-height: 1.15; cursor: pointer; }
+    .modo label:hover { border-color: var(--contorno); }
+    .modo label:has(input:checked) { border-color: var(--azul); background: var(--azul-claro); }
+    .modo label:has(input:focus-visible) { outline: 3px solid var(--amarelo); outline-offset: 1px; }
+    .modo input { position: absolute; opacity: 0; pointer-events: none; }
+    .modo svg { flex: none; }
+    .marcar-data { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .marcar-data input { width: 20px; height: 20px; margin: 0; flex: none; cursor: pointer; }
+    .acoes { display: flex; gap: 8px; }
+    .acoes button { font-size: 16px; min-height: 50px; padding: 10px 18px; }
+    .acoes button.prim { font-size: 18px; }
+
+    .aviso-folha { max-width: 297mm; margin: 0 auto 16px; padding: 12px 16px; border-radius: 6px; background: #f9dedb; color: #8c1d18; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10; width: max-content; max-width: 92vw; display: flex; align-items: center; gap: 14px;
+             background: var(--azul-fundo); color: #fff; padding: 12px 18px; border-radius: 6px; box-shadow: 0 4px 16px rgba(18,60,105,.4); }
+    .toast button, .toast button:hover:not(:disabled) { background: none; border: none; color: #ffd873; font-weight: 700; padding: 4px; }
+
+    dialog.editor { width: min(780px, 96vw); max-height: 92vh; border: none; border-radius: 8px; padding: 0; color: var(--texto); box-shadow: 0 8px 30px rgba(18,60,105,.45); }
+    dialog.editor::backdrop { background: rgba(18,60,105,.5); }
+    .editor form { display: flex; flex-direction: column; max-height: 92vh; }
+    .editor h2 { font-size: 20px; line-height: 1.25; margin: 0; padding: 14px 20px; background: var(--azul); color: #fff; }
+    .editor .ed-corpo { overflow: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+    #edMeds { display: flex; flex-direction: column; gap: 14px; }
+    .editor .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .editor label { font-size: 14px; color: var(--suave); display: flex; flex-direction: column; gap: 3px; }
+    .editor .larga { grid-column: 1 / -1; }
+    .editor input, .editor textarea { font: inherit; font-size: 16px; color: var(--texto); width: 100%; min-height: 40px; padding: 7px 10px; border: 1px solid var(--contorno); border-radius: 6px; }
+    .editor textarea { resize: vertical; }
+    .editor fieldset { min-width: 0; margin: 0; border: 0; border-top: 1px solid var(--borda); padding: 10px 0 0; }
+    .editor legend { font-weight: 700; padding: 0 10px 0 0; }
+    .editor .ed-rodape { border-top: 1px solid var(--borda); padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .editor .ed-rodape button { min-height: 44px; }
+    .editor .ed-msg { flex: 1 1 200px; font-size: 15px; color: var(--perigo); }
+
+    .previa { overflow: auto; padding: 24px; }
+    .vazio { width: min(100%, 760px); aspect-ratio: 297 / 210; margin: 5vh auto 0; padding: 3%; display: grid; grid-template-columns: 1fr 1fr; gap: 3%; border: 2px dashed var(--contorno); position: relative; }
+    .vazio::before, .vazio::after { content: ''; border: 1px solid var(--borda); }
+    .vazio p { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(80%, 340px); margin: 0; padding: 12px 16px; background: var(--mesa); text-align: center; font-size: 18px; line-height: 1.4; }
+
+    /* ---------- folha (A4 paisagem) ---------- */
+    .folha { width: 297mm; height: 210mm; padding: 8mm; background: #fff; margin: 0 auto 24px;
+             box-shadow: 0 2px 10px rgba(18,60,105,.28); display: flex; gap: 8mm; color: #000; font-family: Arial, Helvetica, sans-serif; }
+    /* Só na tela: encolhe a folha para caber inteira. Na impressão o tamanho é sempre o real. */
+    @media screen { .folha { zoom: var(--zoom, 1); } }
+    .via { flex: 1; min-width: 0; border: 2px solid #000; display: flex; flex-direction: column; font-size: 12pt; }
+    .via.vazia { border-color: transparent; }
+
+    .cab { display: grid; grid-template-columns: 22mm 1fr 30mm; align-items: center; padding: 1.5mm 2mm; min-height: 17mm; }
+    .cab img { max-width: 100%; max-height: 15mm; display: block; }
+    .cab .esq img { width: 12mm; margin-left: 4mm; }
+    .cab .dir img { width: 22mm; margin-left: auto; }
+    .cab .txt { text-align: center; font-weight: bold; font-size: 9pt; line-height: 1.5; }
+
+    .unid { display: grid; grid-template-columns: 20% 80%; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+    .unid .rec { font-weight: bold; font-size: 10pt; display: flex; align-items: center; justify-content: center; border-right: 1px solid #000; }
+    .unid .dados { padding: .8mm 2mm 1.5mm; }
+    .unid .tit { font-size: 8pt; }
+    .unid .ubs { font-size: 11pt; line-height: 1.3; }
+
+    .campo { display: grid; grid-template-columns: 20% 80%; border-bottom: 1px solid #000; min-height: 6.5mm; align-items: center; }
+    .campo .lb { font-weight: bold; padding-left: 1.5mm; border-right: 1px solid #000; height: 100%; display: flex; align-items: center; }
+    .campo .vl { font-weight: bold; padding: .5mm 2mm; }
+    .campo.nome .lb { font-size: 12pt; }
+    .campo.nome .vl { font-size: 11pt; }
+    .campo.peq .lb, .campo.peq .vl { font-size: 10pt; }
+
+    .corpo { flex: 1; min-height: 0; padding: 4mm 2mm 0; overflow: hidden; }
+    .uso { text-align: center; margin-bottom: 4mm; }
+    .med { margin-bottom: 3mm; line-height: 1.25; }
+    .med .orient { padding-left: 7mm; }
+    .lin { white-space: pre-wrap; line-height: 1.3; }
+    .validade { text-align: right; padding: 0 3mm 2mm; }
+
+    .assin { display: grid; grid-template-columns: 30% 70%; padding: 0 2mm; margin-top: 6mm; font-size: 10pt; }
+    .assin .linha { border-bottom: 1px solid #000; height: 7mm; display: flex; align-items: flex-end; justify-content: center; }
+    .assin .linha.dt { margin-right: 4mm; }
+    .assin .leg { text-align: center; padding: 1mm 0 2mm; }
+    .frase { text-align: center; font-size: 7pt; border-top: 1px solid #000; padding: 1.5mm 2mm; }
+
+    @page { size: A4 landscape; margin: 0; }
+    @media print {
+      body { background: #fff; }
+      .painel { display: none; }
+      .app { display: block; height: auto; }
+      .previa { display: block !important; padding: 0; overflow: visible; }
+      .folha { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
+      .folha:last-child { page-break-after: auto; break-after: auto; }
+      .vazio, .toast, .aviso-folha { display: none !important; }
+    }
+    @media screen and (max-width: 800px) {
+      .app { grid-template-columns: 1fr; height: auto; }
+      .painel { overflow: visible; }
+      .lista { max-height: 60vh; }
+      .editor .grade { grid-template-columns: 1fr; }
+      .previa { padding: 12px; }
+    }
+    /* Só na demonstração: faixa no alto e marca na folha */
+    .faixa { background: #fdefc3; color: #7a3e00; font-size: 14px; font-weight: 700; text-align: center; padding: 6px 12px; }
+    @media screen and (min-width: 801px) { body { display: flex; flex-direction: column; height: 100vh; } .app { flex: 1; height: auto; min-height: 0; grid-template-rows: minmax(0, 1fr); } }
+    .via { position: relative; }
+    .via:not(.vazia)::after { content: 'DEMONSTRAÇÃO'; position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%) rotate(-28deg); font: 700 34pt Arial, sans-serif; color: rgba(23,34,46,.1); pointer-events: none; }
+    @media print { body { display: block !important; height: auto !important; } .faixa { display: none; } }
+  </style>
+</head>
+<body>
+<div class="faixa">Demonstração: todos os nomes e dados são inventados</div>
+<script>
+// DEMONSTRAÇÃO: finge ser o Google Apps Script e a planilha. Todos os dados abaixo são INVENTADOS.
+const SERVIDOR = (() => {
+const ABA_DADOS = 'Receita', MAX_RESULTADOS = 60, MAX_RECENTES = 20, MAX_MEDICAMENTOS = 5;
+const dia = k => { const d = new Date(); d.setDate(d.getDate() + k); return d.toLocaleDateString('pt-BR'); };
+const linha = (...a) => a.concat(Array(31).fill('')).slice(0, 31);
+const med = (n, nome, dose, qtd, orient) => [String(n), nome, dose, qtd, orient];
+const G = [linha('Nome'),
+  linha('HEITOR ENSAIO', 'RUA DOS IPÊS, 41', '000 0000 0000 0006', dia(-215), '6 meses', 'Oral', ...med(1, 'Omeprazol', '20 mg', '30 cápsulas', 'Tomar 1 cápsula em jejum')),
+  linha('ELISA AMOSTRA', 'RUA DAS ACÁCIAS, 8', '000 0000 0000 0005', dia(-176), '6 meses', 'Oral', ...med(1, 'Levotiroxina', '50 mcg', '30 comprimidos', 'Tomar 1 comprimido em jejum')),
+  linha('DAVI TESTE', 'AVENIDA CENTRAL, 230', '000 0000 0000 0004', dia(-90), '6 meses', 'Oral', ...med(1, 'Metformina', '850 mg', '60 comprimidos', 'Tomar 1 comprimido após o almoço e o jantar'), ...med(2, 'Sinvastatina', '20 mg', '30 comprimidos', 'Tomar 1 comprimido à noite')),
+  linha('CLARA FICTÍCIA', 'RUA DO LAGO, 77', '000 0000 0000 0003', dia(-20), '6 meses', 'Inalatório', ...med(1, 'Salbutamol', '100 mcg', '1 frasco', 'Usar conforme orientação da consulta')),
+  linha('BRUNO MODELO', 'RUA DO SOL, 15', '000 0000 0000 0002', dia(-6), '30 dias', 'Oral', ...med(1, 'Anlodipino', '5 mg', '30 comprimidos', 'Tomar 1 comprimido pela manhã')),
+  linha('ALICE EXEMPLO', 'RUA DAS FLORES, 10', '000 0000 0000 0001', dia(0), '6 meses', 'Oral', ...med(1, 'Losartana', '50 mg', '60 comprimidos', 'Tomar 1 comprimido de 12 em 12 horas'), ...med(2, 'Hidroclorotiazida', '25 mg', '30 comprimidos', 'Tomar 1 comprimido pela manhã'))];
+const texto = v => { v = v == null ? '' : String(v); return v[0] === "'" ? v.slice(1) : v; };
+const aba = {
+  getName: () => ABA_DADOS,
+  getLastRow() { let n = G.length; while (n && G[n - 1].every(x => !x)) n--; return n; },
+  getRange(l, c, nl = 1, nc = 1) {
+    const ler = () => Array.from({ length: nl }, (_, i) => Array.from({ length: nc }, (_, j) => (G[l - 1 + i] || [])[c - 1 + j] || ''));
+    return { getDisplayValues: ler, getValues: ler, getDisplayValue: () => ler()[0][0], getFormulas: () => ler().map(x => x.map(() => '')),
+      setValues(v) { v.forEach((x, i) => { while (G.length < l + i) G.push(linha()); x.forEach((y, j) => { G[l - 1 + i][c - 1 + j] = texto(y); }); }); },
+      clearContent() { for (let j = 0; j < nc; j++) G[l - 1][c - 1 + j] = ''; } };
+  } };
+const PLANILHA = { getSheets: () => [aba] }, SpreadsheetApp = { flush() {} };
+const LockService = { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) };
+const memoria = () => { const m = {}; return { get: k => m[k] || null, put: (k, v) => { m[k] = v; }, remove: k => { delete m[k]; } }; };
+const c1 = memoria(), c2 = memoria(), CacheService = { getScriptCache: () => c1, getUserCache: () => c2 };
+const listarModelos = () => [
+  { nome: 'Soro caseiro', linhas: ['Uso oral', '', '1) Soro de reidratação oral', 'Preparar 1 envelope em 1 litro de água filtrada.', 'Oferecer aos poucos, durante o dia.'] },
+  { nome: 'Lavagem nasal', linhas: ['Uso nasal', '', '1) Soro fisiológico 0,9%', 'Aplicar nas duas narinas, 3 vezes ao dia.'] },
+  { nome: 'Orientações gerais', linhas: ['Beber bastante água.', 'Fazer repouso.', 'Voltar à unidade se não melhorar.'] }];
+
+function buscarPacientes(termo) {
+  const alvo = normalizar_(termo);
+  if (alvo.length < 2) return [];
+  const palavras = alvo.split(' ');
+  const cns = /^[\d\s.-]+$/.test(alvo) ? alvo.replace(/\D/g, '') : '';
+  return procurarLinhas_(MAX_RESULTADOS, v => {
+    const nome = normalizar_(v[0]);
+    if (palavras.every(p => nome.indexOf(p) !== -1)) return true;
+    return cns.length >= 4 && String(v[2]).replace(/\D/g, '').indexOf(cns) !== -1;
+  });
+}
+function listarRecentes() {
+  return procurarLinhas_(MAX_RECENTES, () => true);
+}
+function procurarLinhas_(max, serve) {
+  const sheet = abaDados_();
+  const ultima = sheet.getLastRow();
+  if (ultima < 2) return [];
+  const linhas = sheet.getRange(2, 1, ultima - 1, 31).getDisplayValues();
+  const res = [];
+  for (let i = linhas.length - 1; i >= 0 && res.length < max; i--) {
+    const nome = limpar_(linhas[i][0]);
+    if (!nome || nome === '.' || !serve(linhas[i])) continue;
+    const r = montarReceita_(linhas[i], i + 2);
+    res.push({ linha: r.linha, nome: r.nome, data: r.data, validade: r.validade, meds: r.medicamentos.map(m => m.nome) });
+  }
+  return res;
+}
+function listarMedicamentos() {
+  const sheet = abaDados_();
+  const cache = CacheService.getScriptCache();
+  const salvo = cache.get('medicamentos');
+  if (salvo) return JSON.parse(salvo);
+  const ultima = sheet.getLastRow();
+  if (ultima < 2) return [];
+  const nomes = {};
+  sheet.getRange(2, 1, ultima - 1, 31).getDisplayValues().forEach(v => {
+    for (let m = 0; m < MAX_MEDICAMENTOS; m++) {
+      const nome = limpar_(v[7 + m * 5]);
+      if (nome.length > 1) nomes[normalizar_(nome)] = nome;
+    }
+  });
+  const res = Object.keys(nomes).sort().slice(0, 1000).map(k => nomes[k]);
+  try { cache.put('medicamentos', JSON.stringify(res), 600); } catch (e) {  }
+  return res;
+}
+function obterReceitas(linhas) {
+  const sheet = abaDados_();
+  return (linhas || []).map(n => {
+    n = Number(n);
+    if (!(n >= 2 && n <= sheet.getLastRow())) return null;
+    return montarReceita_(sheet.getRange(n, 1, 1, 31).getDisplayValues()[0], n);
+  });
+}
+function salvarReceita(d) {
+  if (!d || !limpar_(d.nome)) throw new Error('Informe o nome do paciente.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = abaDados_();
+    const txt = s => {
+      s = String(s == null ? '' : s).trim();
+      const numerico = /^[\d\s.\/:-]+$/.test(s);
+      return /^[=+\-']/.test(s) || (numerico && (/[\/:-]/.test(s) || s.replace(/\D/g, '').length > 8)) ? "'" + s : s;
+    };
+    const vals = [txt(d.nome), txt(d.endereco), txt(d.cns), String(d.data || '').trim(), txt(d.validade), txt(d.uso)];
+    const meds = (d.medicamentos || []).filter(m => m && limpar_(m.nome)).slice(0, MAX_MEDICAMENTOS);
+    for (let i = 0; i < MAX_MEDICAMENTOS; i++) {
+      const m = meds[i];
+      vals.push(m ? String(i + 1) : '', m ? txt(m.nome) : '', m ? txt(m.dosagem) : '', m ? txt(m.frequencia) : '', m ? txt(m.orientacoes) : '');
+    }
+    let linha = Number(d.linha) || 0;
+    if (linha) {
+      if (linha < 2 || linha > sheet.getLastRow()) throw new Error('Linha ' + linha + ' não existe mais.');
+      const atual = sheet.getRange(linha, 1).getDisplayValue();
+      if (normalizar_(atual) !== normalizar_(d.nomeOriginal)) {
+        throw new Error('A linha ' + linha + ' agora é de "' + limpar_(atual) + '". Busque o paciente de novo antes de salvar.');
+      }
+      const agora = montarReceita_(sheet.getRange(linha, 1, 1, 31).getDisplayValues()[0], linha);
+      if (d.original && assinatura_(agora) !== assinatura_(d.original)) {
+        throw new Error('outra pessoa alterou esta receita enquanto você editava. Cancele e abra de novo para ver a versão atual.');
+      }
+    } else {
+      linha = sheet.getLastRow() + 1;
+    }
+    sheet.getRange(linha, 1, 1, vals.length).setValues([vals]);
+    SpreadsheetApp.flush();
+    return montarReceita_(sheet.getRange(linha, 1, 1, 31).getDisplayValues()[0], linha);
+  } finally {
+    lock.releaseLock();
+  }
+}
+function assinatura_(r) {
+  return JSON.stringify([r.nome, r.endereco, r.cns, r.data, r.validade, r.uso,
+    (r.medicamentos || []).map(m => [m.nome, m.dosagem, m.frequencia, m.orientacoes])]);
+}
+function apagarReceita(linha, nomeOriginal) {
+  linha = Number(linha);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = abaDados_();
+    if (!(linha >= 2 && linha <= sheet.getLastRow())) throw new Error('Linha ' + linha + ' não existe mais.');
+    const atual = sheet.getRange(linha, 1).getDisplayValue();
+    if (normalizar_(atual) !== normalizar_(nomeOriginal)) {
+      throw new Error('A linha ' + linha + ' agora é de "' + limpar_(atual) + '". Busque o paciente de novo.');
+    }
+    const faixa = sheet.getRange(linha, 1, 1, 31);
+    const formulas = faixa.getFormulas()[0], mostrados = faixa.getDisplayValues()[0];
+    const copia = faixa.getValues()[0].map((v, i) => {
+      if (formulas[i]) return formulas[i];
+      if (v instanceof Date) return mostrados[i];
+      return typeof v === 'string' && v ? "'" + v : v;
+    });
+    let podeDesfazer = true;
+    try { CacheService.getUserCache().put('apagada_' + linha, JSON.stringify(copia), 600); }
+    catch (e) { podeDesfazer = false; }
+    faixa.clearContent();
+    SpreadsheetApp.flush();
+    return { linha: linha, podeDesfazer: podeDesfazer };
+  } finally {
+    lock.releaseLock();
+  }
+}
+function restaurarReceita(linha) {
+  linha = Number(linha);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = abaDados_();
+    const cache = CacheService.getUserCache(), chave = 'apagada_' + linha;
+    const salvo = cache.get(chave);
+    if (!salvo) throw new Error('O prazo para desfazer acabou. Use o histórico de versões da planilha.');
+    const livre = sheet.getRange(linha, 1, 1, 31).getDisplayValues()[0].every(v => !v);
+    const destino = livre ? linha : sheet.getLastRow() + 1;
+    sheet.getRange(destino, 1, 1, 31).setValues([JSON.parse(salvo)]);
+    SpreadsheetApp.flush();
+    cache.remove(chave);
+    return montarReceita_(sheet.getRange(destino, 1, 1, 31).getDisplayValues()[0], destino);
+  } finally {
+    lock.releaseLock();
+  }
+}
+function montarReceita_(v, linha) {
+  const meds = [];
+  for (let m = 0; m < MAX_MEDICAMENTOS; m++) {
+    const b = 6 + m * 5;
+    const nome = limpar_(v[b + 1]);
+    if (!nome) continue;
+    meds.push({
+      n: limpar_(v[b]) || String(meds.length + 1),
+      nome: nome,
+      dosagem: limpar_(v[b + 2]),
+      frequencia: limpar_(v[b + 3]),
+      orientacoes: limpar_(v[b + 4]),
+    });
+  }
+  return {
+    linha: linha,
+    nome: limpar_(v[0]),
+    endereco: limpar_(v[1]),
+    cns: limpar_(v[2]),
+    data: limpar_(v[3]),
+    validade: limpar_(v[4]),
+    uso: limpar_(v[5]),
+    medicamentos: meds,
+  };
+}
+function abaDados_() {
+  const ss = PLANILHA;
+  const aba = ss.getSheets().find(s => normalizar_(s.getName()) === normalizar_(ABA_DADOS));
+  if (!aba) throw new Error('Aba "' + ABA_DADOS + '" não encontrada na planilha.');
+  return aba;
+}
+function limpar_(s) {
+  return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+}
+function normalizar_(s) {
+  return limpar_(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+return { buscarPacientes, listarRecentes, listarMedicamentos, obterReceitas, salvarReceita, apagarReceita, restaurarReceita, listarModelos };
+})();
+const google = { script: { get run() {
+  let certo = () => {}, errado = e => { throw e; };
+  const copia = x => JSON.parse(JSON.stringify(x)), o = { withSuccessHandler(f) { certo = f; return o; }, withFailureHandler(f) { errado = f; return o; } };
+  Object.keys(SERVIDOR).forEach(k => { o[k] = (...a) => { a = copia(a); setTimeout(() => { let x; try { x = copia(SERVIDOR[k](...a)); } catch (e) { errado(e); return; } certo(x); }, 150); }; });
+  return o;
+} } };
+</script>
+<div class="app">
+  <aside class="painel">
+    <header>
+      <div class="marca"><h1>Receitas</h1><span>UBS Jardim Modelo</span></div>
+      <div class="abas">
+        <button type="button" data-aba="pacientes" class="ativa">Pacientes</button>
+        <button type="button" data-aba="modelos">Receitas prontas</button>
+      </div>
+    </header>
+
+    <div id="secPacientes" class="secao">
+      <div class="campo-busca"><input id="busca" class="busca" type="search" aria-label="Buscar paciente" placeholder="Nome ou CNS do paciente" autocomplete="off" autofocus></div>
+      <div class="barra">
+        <div id="status" class="status" role="status">Carregando últimas receitas…</div>
+        <button id="novo" type="button" class="novo">Nova receita</button>
+      </div>
+      <div id="lista" class="lista"></div>
+    </div>
+
+    <div id="secModelos" class="secao" hidden>
+      <div class="campo-busca"><input id="filtroModelo" class="busca" type="search" aria-label="Filtrar receitas prontas" placeholder="Nome da receita pronta" autocomplete="off"></div>
+      <div class="barra"><div id="statusModelos" class="status" role="status">Carregando…</div></div>
+      <div id="listaModelos" class="lista"></div>
+      <div class="campos">
+        <div id="mUsar" class="usar"></div>
+        <input id="mNome" aria-label="Nome do paciente" placeholder="Nome do paciente (opcional)">
+        <input id="mEndereco" aria-label="Endereço" placeholder="Endereço (opcional)">
+        <input id="mCns" aria-label="CNS" placeholder="CNS (opcional)">
+      </div>
+    </div>
+
+    <div class="rodape-painel">
+      <div class="modo" role="radiogroup" aria-label="O que sai em cada folha">
+        <label title="Mesmo paciente nas duas metades da folha"><input type="radio" name="modo" value="mesmo"><svg aria-hidden="true" width="42" height="30" viewBox="0 0 42 30"><rect x="1" y="1" width="40" height="28" fill="#fff" stroke="#4b5b6b" stroke-width="1.5"/><rect x="5" y="5" width="14" height="20" fill="#1b5592"/><rect x="23" y="5" width="14" height="20" fill="#1b5592"/></svg><span>Duas vias do mesmo</span></label>
+        <label title="Um paciente em cada metade da folha"><input type="radio" name="modo" value="dois"><svg aria-hidden="true" width="42" height="30" viewBox="0 0 42 30"><rect x="1" y="1" width="40" height="28" fill="#fff" stroke="#4b5b6b" stroke-width="1.5"/><rect x="5" y="5" width="14" height="20" fill="#1b5592"/><rect x="23" y="5" width="14" height="20" fill="#f0b92d"/></svg><span>Dois pacientes</span></label>
+      </div>
+      <label class="marcar-data"><input type="checkbox" id="dataHoje"> Preencher com a data de hoje</label>
+      <div class="acoes">
+        <button id="limpar" type="button">Limpar</button>
+        <button id="imprimir" type="button" class="prim" disabled>Imprimir</button>
+      </div>
+    </div>
+  </aside>
+  <main id="previa" class="previa"><div class="vazio"><p>Marque um paciente na lista para ver a receita aqui.</p></div></main>
+</div>
+
+<dialog id="editor" class="editor">
+  <form id="edForm" method="dialog">
+    <h2 id="edTitulo">Editar receita</h2>
+    <div class="ed-corpo">
+      <div class="grade">
+        <label class="larga">Nome *<input name="nome" required></label>
+        <label class="larga">Endereço<input name="endereco"></label>
+        <label>CNS<input name="cns"></label>
+        <label>Data<input name="data" placeholder="dd/mm/aaaa"></label>
+        <label>Validade<input name="validade" placeholder="ex.: 6 meses"></label>
+        <label>Uso (de todos)<input name="uso" placeholder="ex.: Oral"></label>
+      </div>
+      <div id="edMeds"></div>
+    </div>
+    <div class="ed-rodape">
+      <div id="edMsg" class="ed-msg"></div>
+      <button type="button" id="edCancelar">Cancelar</button>
+      <button type="submit" id="edSalvar" class="prim" style="flex:none">Salvar na planilha</button>
+    </div>
+  </form>
+</dialog>
+<datalist id="dlMeds"></datalist>
+<div id="toast" class="toast" role="status" hidden><span id="toastTxt"></span><button type="button" id="toastBtn">Desfazer</button></div>
+
+<script>
+  const CFG = {"cabecalho": {"prefeitura": "PREFEITURA MUNICIPAL DE CIDADE EXEMPLO", "secretaria": "SECRETARIA MUNICIPAL DE SAÚDE", "unidadeTitulo": "UNIDADE DE SAÚDE", "unidade": ["UBS JARDIM MODELO", "TEL: (00) 0000-0000", "RUA DAS FLORES, 100 - BAIRRO MODELO"], "rodape": "DEMONSTRAÇÃO COM DADOS INVENTADOS. DOCUMENTO SEM VALIDADE."}, "logos": {"esquerda": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2072%2087%22%3E%3Cpath%20d%3D%22M4%204h64v42c0%2020-16%2032-32%2038C20%2078%204%2066%204%2046z%22%20fill%3D%22%232f6f8f%22%20stroke%3D%22%2317222e%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M6%2050l18-20%2012%2012%2010-10%2020%2020c-4%2014-17%2024-30%2029C23%2076%2010%2066%206%2050z%22%20fill%3D%22%237fb069%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2219%22%20r%3D%228%22%20fill%3D%22%23f0b92d%22/%3E%3C/svg%3E", "direita": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20225%2080%22%3E%3Cpath%20d%3D%22M28%206h24v22h22v24H52v22H28V52H6V28h22z%22%20fill%3D%22%231b5592%22/%3E%3Ctext%20x%3D%2288%22%20y%3D%2237%22%20font-family%3D%22Arial%22%20font-size%3D%2226%22%20font-weight%3D%22700%22%20fill%3D%22%231b5592%22%3ESa%C3%BAde%3C/text%3E%3Ctext%20x%3D%2288%22%20y%3D%2262%22%20font-family%3D%22Arial%22%20font-size%3D%2218%22%20fill%3D%22%231b5592%22%3ECidade%20Exemplo%3C/text%3E%3C/svg%3E"}};
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const estado = {
+    recentes: [],              // últimas receitas da planilha (tela inicial)
+    foco: -1,                  // item da lista marcado pelas setas do teclado
+    resultados: [],
+    selecionados: [],          // [{linha, nome}] na ordem em que foram marcados
+    receitas: {},              // cache linha -> receita
+    modo: localStorage.getItem('receitas.modo') || 'mesmo',
+    aba: 'pacientes',
+    modelos: null,             // lista vinda da planilha (carregada na 1ª vez)
+    modSel: [],                // nomes dos modelos marcados, na ordem
+    dataHoje: localStorage.getItem('receitas.dataHoje') === '1',
+  };
+
+  /* ---------- data de hoje (a pessoa escolhe) ---------- */
+  $('dataHoje').checked = estado.dataHoje;
+  $('dataHoje').addEventListener('change', e => {
+    estado.dataHoje = e.target.checked;
+    localStorage.setItem('receitas.dataHoje', estado.dataHoje ? '1' : '0');
+    desenharPrevia();
+  });
+  function hoje() {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+
+  /* ---------- aviso rápido, com Desfazer opcional ---------- */
+  let toastTimer = null;
+  function avisar(texto, desfazer) {
+    clearTimeout(toastTimer);
+    $('toastTxt').textContent = texto;
+    $('toastBtn').hidden = !desfazer;
+    $('toastBtn').onclick = () => { $('toast').hidden = true; desfazer(); };
+    $('toast').hidden = false;
+    toastTimer = setTimeout(() => { $('toast').hidden = true; }, desfazer ? 15000 : 4000);
+  }
+
+  /* ---------- vencimento (data + validade) ---------- */
+  function lerData(t) {
+    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/.exec(String(t || '').trim());
+    if (!m) return null;
+    const a = +m[3] < 100 ? 2000 + +m[3] : +m[3], d = new Date(a, m[2] - 1, +m[1]);
+    return d.getMonth() === m[2] - 1 && d.getDate() === +m[1] ? d : null;
+  }
+  // Só calcula quando entende os dois campos ("6 meses", "30 dias", "1 ano" ou uma data).
+  function vencimento(data, validade) {
+    const direta = lerData(validade);
+    if (direta) return direta;
+    const d = lerData(data);
+    const m = /^(\d{1,3})\s*(dias?|semanas?|mes|meses|anos?)$/.exec(semAcento(validade || '').trim());
+    if (!d || !m) return null;
+    const n = +m[1];
+    if (m[2][0] === 'd') return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    if (m[2][0] === 's') return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 * n);
+    const mes = d.getMonth() + n * (m[2][0] === 'a' ? 12 : 1);
+    const ultimoDia = new Date(d.getFullYear(), mes + 1, 0).getDate();
+    return new Date(d.getFullYear(), mes, Math.min(d.getDate(), ultimoDia));
+  }
+  function seloValidade(r) {
+    const v = vencimento(r.data, r.validade);
+    if (!v) return '';
+    const h = new Date(), dias = Math.round((v - new Date(h.getFullYear(), h.getMonth(), h.getDate())) / 864e5);
+    const quando = v.toLocaleDateString('pt-BR');
+    if (dias < 0) return '<div class="selo vencida">Venceu em ' + quando + '</div>';
+    if (dias <= 15) return '<div class="selo perto">Vence ' + (dias ? 'em ' + quando : 'hoje') + '</div>';
+    return '';
+  }
+
+  /* ---------- abas Pacientes / Receitas prontas ---------- */
+  document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => {
+    estado.aba = b.dataset.aba;
+    document.querySelectorAll('.abas button').forEach(x => x.classList.toggle('ativa', x === b));
+    $('secPacientes').hidden = estado.aba !== 'pacientes';
+    $('secModelos').hidden = estado.aba !== 'modelos';
+    if (estado.aba === 'modelos' && !estado.modelos) carregarModelos();
+    desenharUsar();
+    desenharPrevia();
+  }));
+
+  function carregarModelos() {
+    $('statusModelos').textContent = 'Carregando receitas prontas…';
+    google.script.run
+      .withSuccessHandler(lista => {
+        estado.modelos = lista;
+        $('statusModelos').textContent = lista.length + ' receita(s) pronta(s)';
+        desenharModelos();
+      })
+      .withFailureHandler(e => { $('statusModelos').textContent = 'Erro: ' + (e && e.message ? e.message : e); })
+      .listarModelos();
+  }
+
+  $('filtroModelo').addEventListener('input', desenharModelos);
+  ['mNome', 'mEndereco', 'mCns'].forEach(id => $(id).addEventListener('input', desenharPrevia));
+
+  // Botões para copiar nome, endereço e CNS de quem está marcado na aba Pacientes.
+  function desenharUsar() {
+    const recs = estado.selecionados.map(s => estado.receitas[s.linha]).filter(Boolean);
+    $('mUsar').innerHTML = recs.map(r => '<button type="button" data-linha="' + r.linha + '">Usar dados de ' + esc(r.nome) + '</button>').join('');
+    $('mUsar').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      const r = estado.receitas[b.dataset.linha];
+      $('mNome').value = r.nome; $('mEndereco').value = r.endereco; $('mCns').value = r.cns;
+      desenharPrevia();
+    }));
+  }
+
+  function semAcento(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+
+  function desenharModelos() {
+    if (!estado.modelos) return;
+    const f = semAcento($('filtroModelo').value.trim());
+    const sel = new Set(estado.modSel);
+    const itens = estado.modelos.filter(m => !f || semAcento(m.nome).indexOf(f) !== -1 || sel.has(m.nome));
+    $('listaModelos').innerHTML = itens.map(m => {
+      const resumo = m.erro ? 'erro ao ler: ' + m.erro : (m.linhas.filter(Boolean).slice(0, 2).join(', ') || 'sem texto');
+      return '<label class="item' + (sel.has(m.nome) ? ' sel' : '') + '">' +
+        '<input type="checkbox" data-modelo="' + esc(m.nome) + '"' + (sel.has(m.nome) ? ' checked' : '') + '>' +
+        '<div class="cont"><div class="nm">' + esc(m.nome) + '</div><div class="info">' + esc(resumo) + '</div></div></label>';
+    }).join('') || '<div class="status">Nenhuma receita pronta encontrada.</div>';
+    $('listaModelos').querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', e => {
+      const nm = e.target.dataset.modelo;
+      estado.modSel = e.target.checked ? estado.modSel.concat(nm) : estado.modSel.filter(x => x !== nm);
+      desenharModelos();
+      desenharPrevia();
+    }));
+  }
+
+  function receitasModelos() {
+    return estado.modSel.map(nm => {
+      const m = (estado.modelos || []).find(x => x.nome === nm);
+      if (!m) return null;
+      return { nome: $('mNome').value.trim(), endereco: $('mEndereco').value.trim(), cns: $('mCns').value.trim(),
+               data: '', validade: '', uso: '', medicamentos: [], linhas: m.linhas };
+    }).filter(Boolean);
+  }
+
+  document.querySelector('input[name=modo][value="' + estado.modo + '"]').checked = true;
+  document.querySelectorAll('input[name=modo]').forEach(r => r.addEventListener('change', e => {
+    estado.modo = e.target.value;
+    localStorage.setItem('receitas.modo', estado.modo);
+    desenharPrevia();
+  }));
+
+  /* ---------- busca ---------- */
+  let timer = null, ultimaBusca = 0;
+  $('busca').addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(buscar, 300);
+  });
+
+  function buscar() {
+    const termo = $('busca').value.trim();
+    const id = ++ultimaBusca;   // também descarta a resposta de uma busca que ainda não voltou
+    estado.foco = -1;
+    if (termo.length < 2) { mostrarRecentes(); return; }
+    $('status').textContent = 'Buscando…';
+    google.script.run
+      .withSuccessHandler(res => {
+        if (id !== ultimaBusca) return;
+        estado.resultados = res;
+        $('status').textContent = res.length ? res.length + (res.length === 60 ? '+' : '') + ' encontrado(s)' : 'Nenhum paciente encontrado.';
+        desenharLista();
+      })
+      .withFailureHandler(erro)
+      .buscarPacientes(termo);
+  }
+
+  function mostrarRecentes() {
+    estado.resultados = estado.recentes.slice();
+    $('status').textContent = estado.recentes.length ? 'Últimas receitas da planilha' : 'Digite ao menos 2 letras.';
+    desenharLista();
+  }
+
+  // `quieto`: só atualiza a lista guardada, sem mexer no que está na tela.
+  function carregarRecentes(quieto) {
+    google.script.run
+      .withSuccessHandler(l => {
+        estado.recentes = l;
+        if (!quieto && $('busca').value.trim().length < 2) mostrarRecentes();
+      })
+      .withFailureHandler(e => { if (!quieto) erro(e); })
+      .listarRecentes();
+  }
+
+  // Setas escolhem na lista e Enter marca/desmarca, sem tirar a mão do teclado.
+  $('busca').addEventListener('keydown', e => {
+    const caixas = $('lista').querySelectorAll('input[type=checkbox]');
+    if (!caixas.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const n = caixas.length;
+      estado.foco = estado.foco < 0 ? (e.key === 'ArrowDown' ? 0 : n - 1) : (estado.foco + (e.key === 'ArrowDown' ? 1 : -1) + n) % n;
+      marcarFoco();
+    } else if (e.key === 'Enter' && estado.foco >= 0 && caixas[estado.foco]) {
+      e.preventDefault();
+      const linha = caixas[estado.foco].dataset.linha;
+      caixas[estado.foco].click();
+      estado.foco = Array.from($('lista').querySelectorAll('input[type=checkbox]')).findIndex(c => c.dataset.linha === linha);
+      marcarFoco();
+    }
+  });
+  function marcarFoco() {
+    $('lista').querySelectorAll('.item').forEach((it, i) => {
+      it.classList.toggle('foco', i === estado.foco);
+      if (i === estado.foco) it.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  function desenharLista() {
+    const sel = new Set(estado.selecionados.map(s => s.linha));
+    // Selecionados que não estão no resultado atual continuam aparecendo no topo.
+    const fora = estado.selecionados.filter(s => !estado.resultados.some(r => r.linha === s.linha));
+    const itens = fora.map(s => ({ linha: s.linha, nome: s.nome, data: s.data, meds: s.meds || [], validade: s.validade }))
+      .concat(estado.resultados);
+    $('lista').innerHTML = itens.map(r =>
+      '<label class="item' + (sel.has(r.linha) ? ' sel' : '') + '">' +
+        '<input type="checkbox" data-linha="' + r.linha + '"' + (sel.has(r.linha) ? ' checked' : '') + '>' +
+        '<div class="cont"><div class="nm">' + esc(r.nome) + '</div>' +
+        '<div class="dt">' + (r.data ? esc(r.data) : 'Sem data') +
+        (r.validade ? ', validade ' + esc(r.validade) : '') + '</div>' + seloValidade(r) +
+        '<div class="info">' + ((r.meds || []).length ? esc(r.meds.join(', ')) : 'Sem medicamentos') + ' (linha ' + r.linha + ')</div>' +
+        '<div class="botoes">' +
+          '<button type="button" class="editar" data-linha="' + r.linha + '">Editar</button>' +
+          '<button type="button" class="renovar" data-linha="' + r.linha + '" title="Nova receita igual a esta, com a data de hoje">Renovar</button>' +
+          '<button type="button" class="apagar" data-linha="' + r.linha + '">Apagar</button>' +
+        '</div></div>' +
+      '</label>').join('');
+    $('lista').querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', marcar));
+    $('lista').querySelectorAll('button.editar').forEach(b => b.addEventListener('click', e => {
+      e.preventDefault();   // não marcar/desmarcar o paciente
+      abrirEditor(Number(b.dataset.linha));
+    }));
+    $('lista').querySelectorAll('button.renovar').forEach(b => b.addEventListener('click', e => {
+      e.preventDefault();
+      abrirEditor(Number(b.dataset.linha), true);
+    }));
+    $('lista').querySelectorAll('button.apagar').forEach(b => b.addEventListener('click', e => {
+      e.preventDefault();
+      apagar(itens.find(x => x.linha === Number(b.dataset.linha)), b);
+    }));
+  }
+
+  function apagar(r, botao) {
+    if (!r) return;
+    if (!confirm('Apagar a receita de ' + r.nome + ' (linha ' + r.linha + ') da planilha?')) return;
+    botao.disabled = true;
+    $('status').textContent = 'Apagando…';
+    google.script.run
+      .withSuccessHandler(ok => {
+        delete estado.receitas[r.linha];
+        estado.resultados = estado.resultados.filter(x => x.linha !== r.linha);
+        estado.selecionados = estado.selecionados.filter(x => x.linha !== r.linha);
+        $('status').textContent = '';
+        avisar('Receita de ' + r.nome + ' apagada.', ok.podeDesfazer ? () => desfazerApagar(r.linha) : null);
+        desenharLista();
+        desenharPrevia();
+        carregarRecentes(true);
+      })
+      .withFailureHandler(err => { botao.disabled = false; erro(err); })
+      .apagarReceita(r.linha, r.nome);
+  }
+
+  function desfazerApagar(linha) {
+    $('status').textContent = 'Desfazendo…';
+    google.script.run
+      .withSuccessHandler(r => {
+        guardarReceita(r);
+        $('status').textContent = '';
+        avisar('Receita de ' + r.nome + ' de volta na linha ' + r.linha + '.');
+        desenharLista();
+        carregarRecentes(true);
+      })
+      .withFailureHandler(erro)
+      .restaurarReceita(linha);
+  }
+
+  // Põe a receita que veio do servidor nas listas da tela e devolve o resumo dela.
+  function guardarReceita(r) {
+    estado.receitas[r.linha] = r;
+    const resumo = { linha: r.linha, nome: r.nome, data: r.data, validade: r.validade, meds: r.medicamentos.map(m => m.nome) };
+    estado.resultados = estado.resultados.map(x => x.linha === r.linha ? resumo : x);
+    if (!estado.resultados.some(x => x.linha === r.linha)) estado.resultados.unshift(resumo);
+    estado.selecionados = estado.selecionados.map(x => x.linha === r.linha ? resumo : x);
+    return resumo;
+  }
+
+  /* ---------- editar / acrescentar na aba Receita ---------- */
+  const MAX_MEDS = 5;
+  $('edMeds').innerHTML = Array.from({ length: MAX_MEDS }, (_, i) =>
+    '<fieldset><legend>Medicamento ' + (i + 1) + '</legend><div class="grade">' +
+      '<label>Medicamento<input name="m' + i + '_nome" list="dlMeds" autocomplete="off"></label>' +
+      '<label>Dosagem<input name="m' + i + '_dosagem"></label>' +
+      '<label>Frequência / quantidade<input name="m' + i + '_frequencia"></label>' +
+      '<label class="larga">Orientações<textarea name="m' + i + '_orientacoes" rows="1"></textarea></label>' +
+    '</div></fieldset>').join('');
+
+  let editando = null;      // {linha, nomeOriginal, original} ou null para novo
+  let edInicio = '';        // conteúdo do formulário ao abrir, para saber se algo mudou
+  let renovandoDe = 0;      // linha da receita que está sendo renovada
+  let medsPedidos = false;
+
+  // Sempre busca a versão atual da planilha: outra pessoa pode ter mudado a receita.
+  function abrirEditor(linha, renovar) {
+    $('edMsg').textContent = '';
+    if (!medsPedidos) {
+      medsPedidos = true;
+      google.script.run
+        .withSuccessHandler(l => { $('dlMeds').innerHTML = l.map(n => '<option value="' + esc(n) + '">').join(''); })
+        .withFailureHandler(() => { medsPedidos = false; })
+        .listarMedicamentos();
+    }
+    if (!linha) { preencherEditor(null); return; }
+    $('status').textContent = 'Abrindo receita…';
+    google.script.run
+      .withSuccessHandler(l => {
+        $('status').textContent = '';
+        if (!l[0] || !l[0].nome) { erro('a receita da linha ' + linha + ' não existe mais. Busque de novo.'); return; }
+        estado.receitas[linha] = l[0];
+        desenharPrevia();
+        preencherEditor(l[0], renovar);
+      })
+      .withFailureHandler(erro)
+      .obterReceitas([linha]);
+  }
+
+  function textoEditor() { return JSON.stringify(Array.from(new FormData($('edForm')).entries())); }
+
+  function preencherEditor(r, renovar) {
+    const f = $('edForm');
+    f.reset();
+    editando = r && !renovar ? { linha: r.linha, nomeOriginal: r.nome, original: r } : null;
+    renovandoDe = renovar ? r.linha : 0;
+    $('edTitulo').textContent = renovar ? 'Renovar receita de ' + r.nome + ' (a antiga continua na planilha)'
+      : r ? 'Editar receita – linha ' + r.linha : 'Nova receita';
+    if (r) {
+      ['nome', 'endereco', 'cns', 'data', 'validade', 'uso'].forEach(k => { f.elements[k].value = r[k] || ''; });
+      r.medicamentos.forEach((m, i) => {
+        if (i >= MAX_MEDS) return;
+        ['nome', 'dosagem', 'frequencia', 'orientacoes'].forEach(k => { f.elements['m' + i + '_' + k].value = m[k] || ''; });
+      });
+      if (renovar) {
+        f.elements.data.value = hoje();
+        if (lerData(r.validade)) f.elements.validade.value = '';   // validade escrita como data já passou
+      }
+    } else if (estado.dataHoje) {
+      f.elements.data.value = hoje();
+    }
+    edInicio = textoEditor();
+    $('editor').showModal();
+    f.elements.nome.focus();
+  }
+
+  function podeFechar() { return textoEditor() === edInicio || confirm('Sair sem salvar? O que você digitou será perdido.'); }
+  $('edCancelar').addEventListener('click', () => { if (podeFechar()) $('editor').close(); });
+  // Esc: passa pela mesma pergunta.
+  $('editor').addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    if (podeFechar()) $('editor').close();
+  });
+
+  $('edForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = $('edForm');
+    const d = {
+      linha: editando ? editando.linha : 0,
+      nomeOriginal: editando ? editando.nomeOriginal : '',
+      original: editando ? editando.original : null,
+      medicamentos: [],
+    };
+    ['nome', 'endereco', 'cns', 'data', 'validade', 'uso'].forEach(k => { d[k] = f.elements[k].value.trim(); });
+    for (let i = 0; i < MAX_MEDS; i++) {
+      const m = {};
+      ['nome', 'dosagem', 'frequencia', 'orientacoes'].forEach(k => { m[k] = f.elements['m' + i + '_' + k].value.trim(); });
+      if (m.nome) d.medicamentos.push(m);
+      else if (m.dosagem || m.frequencia || m.orientacoes) {
+        $('edMsg').textContent = 'Falta o nome do medicamento ' + (i + 1) + '.';
+        f.elements['m' + i + '_nome'].focus();
+        return;
+      }
+    }
+    if (!d.nome) { $('edMsg').textContent = 'Informe o nome.'; return; }
+    $('edSalvar').disabled = true;
+    $('edMsg').textContent = '';
+    google.script.run
+      .withSuccessHandler(r => {
+        $('edSalvar').disabled = false;
+        $('editor').close();
+        const resumo = guardarReceita(r);
+        // Na renovação, a nova entra no lugar da antiga na seleção, para não imprimir as duas.
+        if (renovandoDe) estado.selecionados = estado.selecionados.filter(x => x.linha !== renovandoDe);
+        if (!estado.selecionados.some(x => x.linha === r.linha)) estado.selecionados.push(resumo);
+        $('status').textContent = '';
+        avisar(d.linha ? 'Receita alterada (linha ' + r.linha + ').' : 'Receita acrescentada na linha ' + r.linha + '.');
+        carregarRecentes(true);
+        desenharLista();
+        desenharPrevia();
+      })
+      .withFailureHandler(err => {
+        $('edSalvar').disabled = false;
+        $('edMsg').textContent = 'Não salvou: ' + (err && err.message ? err.message : err);
+      })
+      .salvarReceita(d);
+  });
+
+  $('novo').addEventListener('click', () => abrirEditor(0));
+
+  function marcar(e) {
+    const linha = Number(e.target.dataset.linha);
+    if (e.target.checked) {
+      const r = estado.resultados.find(x => x.linha === linha);
+      if (r && !estado.selecionados.some(s => s.linha === linha)) estado.selecionados.push(r);
+    } else {
+      estado.selecionados = estado.selecionados.filter(s => s.linha !== linha);
+    }
+    desenharLista();
+    carregarSelecionados();
+  }
+
+  $('limpar').addEventListener('click', () => {
+    if (estado.aba === 'modelos') {
+      estado.modSel = [];
+      ['mNome', 'mEndereco', 'mCns', 'filtroModelo'].forEach(id => { $(id).value = ''; });
+      desenharModelos();
+      desenharPrevia();
+      return;
+    }
+    estado.selecionados = [];
+    $('busca').value = '';
+    clearTimeout(timer);
+    buscar();
+    desenharPrevia();
+    $('busca').focus();
+  });
+
+  /* ---------- receitas ---------- */
+  function carregarSelecionados() {
+    const faltam = estado.selecionados.map(s => s.linha).filter(l => !estado.receitas[l]);
+    if (!faltam.length) { desenharPrevia(); return; }
+    $('imprimir').disabled = true;
+    google.script.run
+      .withSuccessHandler(lista => {
+        lista.forEach(r => { if (r) estado.receitas[r.linha] = r; });
+        desenharPrevia();
+      })
+      .withFailureHandler(erro)
+      .obterReceitas(faltam);
+  }
+
+  function desenharPrevia() {
+    let recs = estado.aba === 'modelos'
+      ? receitasModelos()
+      : estado.selecionados.map(s => estado.receitas[s.linha]).filter(Boolean);
+    if (estado.dataHoje) recs = recs.map(r => Object.assign({}, r, { data: hoje() }));
+    $('imprimir').disabled = !recs.length;
+    $('imprimir').textContent = recs.length ? 'Imprimir ' + numFolhas(recs.length) + ' folha' + (numFolhas(recs.length) > 1 ? 's' : '') : 'Imprimir';
+    apertadas = 0;
+    if (!recs.length) {
+      $('previa').innerHTML = '<div class="vazio"><p>' + (estado.aba === 'modelos'
+        ? 'Marque uma receita pronta na lista para ver aqui.'
+        : 'Marque um paciente na lista para ver a receita aqui.') + '</p></div>';
+      return;
+    }
+
+    const folhas = [];
+    if (estado.modo === 'mesmo') recs.forEach(r => folhas.push([r, r]));
+    else for (let i = 0; i < recs.length; i += 2) folhas.push([recs[i], recs[i + 1] || null]);
+
+    $('previa').innerHTML = folhas.map(f => '<section class="folha">' + via(f[0]) + via(f[1]) + '</section>').join('');
+    ajustarTexto();
+  }
+
+  // Receita comprida: diminui a letra até caber na via. Antes o fim do texto era cortado sem aviso.
+  let apertadas = 0;
+  function ajustarTexto() {
+    $('previa').style.setProperty('--zoom', 1);   // mede sempre no tamanho real do papel
+    document.querySelectorAll('.via .corpo').forEach(c => {
+      let pt = 12;
+      while (c.scrollHeight > c.clientHeight + 1 && pt > 8) { pt -= 0.5; c.style.fontSize = pt + 'pt'; }
+      if (c.scrollHeight > c.clientHeight + 1) apertadas++;
+    });
+    if (apertadas) $('previa').insertAdjacentHTML('afterbegin',
+      '<div class="aviso-folha"><b>Atenção:</b> há receita comprida demais para a folha e o final está cortado. Divida em duas receitas.</div>');
+    ajustarZoom();
+  }
+
+  // Mostra a folha inteira na largura da tela (até a metade do tamanho; abaixo disso, rola para o lado).
+  function ajustarZoom() {
+    const p = $('previa'), e = getComputedStyle(p);
+    const livre = p.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight);
+    p.style.setProperty('--zoom', Math.max(0.5, Math.min(1, livre / (297 * 96 / 25.4))).toFixed(3));
+  }
+  window.addEventListener('resize', ajustarZoom);
+
+  function numFolhas(n) { return estado.modo === 'mesmo' ? n : Math.ceil(n / 2); }
+
+  function via(r) {
+    if (!r) return '<div class="via vazia"></div>';
+    const c = CFG.cabecalho;
+    const meds = r.medicamentos.map(m =>
+      '<div class="med"><div>&nbsp;&nbsp;' + esc(m.n) + ') ' + esc([m.nome, m.dosagem].filter(Boolean).join(' ')) +
+      (m.frequencia ? ' - ' + esc(m.frequencia) : '') + '</div>' +
+      (m.orientacoes ? '<div class="orient">' + esc(m.orientacoes) + '</div>' : '') + '</div>').join('');
+
+    return '<div class="via">' +
+      '<div class="cab">' +
+        '<div class="esq"><img src="' + CFG.logos.esquerda + '" alt=""></div>' +
+        '<div class="txt">' + esc(c.prefeitura) + '<br>' + esc(c.secretaria) + '</div>' +
+        '<div class="dir"><img src="' + CFG.logos.direita + '" alt=""></div>' +
+      '</div>' +
+      '<div class="unid"><div class="rec">RECEITUÁRIO</div>' +
+        '<div class="dados"><div class="tit">' + esc(c.unidadeTitulo) + '</div>' +
+        '<div class="ubs">' + c.unidade.map(esc).join('<br>') + '</div></div></div>' +
+      '<div class="campo nome"><div class="lb">Nome:</div><div class="vl">' + esc(r.nome) + '</div></div>' +
+      '<div class="campo peq"><div class="lb">Endereço:</div><div class="vl">' + esc(r.endereco) + '</div></div>' +
+      '<div class="campo peq"><div class="lb">CNS:</div><div class="vl">' + esc(r.cns) + '</div></div>' +
+      '<div class="corpo">' +
+        (r.linhas
+          ? r.linhas.map(l => '<div class="lin">' + (l ? esc(l) : '&nbsp;') + '</div>').join('')
+          : (r.uso ? '<div class="uso">Uso ' + esc(r.uso) + '</div>' : '') + meds) +
+      '</div>' +
+      (r.validade ? '<div class="validade">Validade: ' + esc(r.validade) + '</div>' : '') +
+      '<div class="assin">' +
+        '<div class="linha dt">' + (r.data ? esc(r.data) : '') + '</div><div class="linha"></div>' +
+        '<div class="leg">Data</div><div class="leg">Carimbo e assinatura do profissional</div>' +
+      '</div>' +
+      '<div class="frase">' + esc(c.rodape) + '</div>' +
+    '</div>';
+  }
+
+  function imprimir() {
+    if ($('imprimir').disabled) return;
+    if (apertadas && !confirm('O final de uma receita não cabe na folha e vai sair cortado. Imprimir assim mesmo?')) return;
+    window.print();
+  }
+  $('imprimir').addEventListener('click', imprimir);
+  // Ctrl+P com o cursor dentro do app imprime a receita, e não a página do Google em volta.
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') { e.preventDefault(); imprimir(); }
+  });
+
+  function erro(e) {
+    $('status').textContent = 'Erro: ' + (e && e.message ? e.message : e);
+    desenharPrevia();
+  }
+
+  carregarRecentes();
+</script>
+</body>
+</html>
