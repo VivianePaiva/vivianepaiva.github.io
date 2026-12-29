@@ -210,10 +210,11 @@
       <li>Interface com times multidisciplinares.</li>
     </ul>
     <p class="tools">Power BI · Power Query · Linguagem M · Excel</p>
+    <a class="btn" href="https://app.powerbi.com/view?r=eyJrIjoiOGI3ZDM5ZGQtYjY0Zi00Y2RiLWE1ZmEtZDVjZmI5NjM5YjIzIiwidCI6ImRkM2Y2Nzc3LTRhMjUtNGI1ZS05ZmI0LTQ4YTBiZjk0OTFiMCJ9" data-demo>Abrir o painel</a>
     <figure>
       <iframe class="painel" title="Painel de gestão de projetos em Power BI (demonstração)" loading="lazy" allowfullscreen
         src="https://app.powerbi.com/view?r=eyJrIjoiOGI3ZDM5ZGQtYjY0Zi00Y2RiLWE1ZmEtZDVjZmI5NjM5YjIzIiwidCI6ImRkM2Y2Nzc3LTRhMjUtNGI1ZS05ZmI0LTQ4YTBiZjk0OTFiMCJ9"></iframe>
-      <figcaption>Versão de demonstração: nomes e dados fictícios. <a href="https://app.powerbi.com/view?r=eyJrIjoiOGI3ZDM5ZGQtYjY0Zi00Y2RiLWE1ZmEtZDVjZmI5NjM5YjIzIiwidCI6ImRkM2Y2Nzc3LTRhMjUtNGI1ZS05ZmI0LTQ4YTBiZjk0OTFiMCJ9" target="_blank" rel="noopener"><u>Abrir em tela cheia</u></a></figcaption>
+      <figcaption>Versão de demonstração: nomes e dados fictícios.</figcaption>
     </figure>
   </article>
 
@@ -244,8 +245,7 @@
     <figure><img src="img/receitas.png" alt="Tela de impressão de receitas em modo de demonstração"><figcaption>Versão de demonstração: nomes e dados inventados.</figcaption></figure>
   </article>
   </div>
-  <iframe id="demo" title="Demonstração" hidden
-    sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox"></iframe>
+  <iframe id="demo" title="Demonstração" allowfullscreen hidden></iframe>
 </aside>
 <button type="button" class="puxador" id="puxador" aria-controls="gaveta" hidden>← <span></span></button>
 
@@ -277,6 +277,10 @@
     gaveta.classList.remove('larga');
   }
   function abrirDemo(url) {
+    // só as demonstrações do próprio site: impede que um link delas troque a página inteira
+    if (new URL(url).origin === location.origin) demo.setAttribute('sandbox',
+      'allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox');
+    else demo.removeAttribute('sandbox');
     demo.src = url;
     demo.hidden = false;
     conteudo.hidden = true;
