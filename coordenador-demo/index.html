@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do Coordenador (demonstração)</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0f172a;color:#e2e8f0;font:14px/1.4 Segoe UI,Arial,sans-serif;padding:16px}
+  header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
+  h1{margin:0;font-size:20px} header p{margin:0;color:#94a3b8;font-size:12px}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  button{background:#1e293b;color:#cbd5e1;border:0;border-radius:8px;padding:8px 18px;cursor:pointer;font:inherit}
+  button.on{background:#38bdf8;color:#0f172a;font-weight:600}
+  .filtros,.cards,.duas{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+  label{background:#1e293b;border-radius:8px;padding:8px 10px;font-size:12px;color:#94a3b8;display:flex;flex-direction:column;gap:4px}
+  select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:4px;padding:4px;min-width:180px}
+  .card{background:#1e293b;border-radius:8px;flex:1;min-width:150px;text-align:center;padding:10px}
+  .card b{display:block;font-size:26px;color:#38bdf8} .card span{color:#94a3b8;font-size:12px}
+  .box{background:#1e293b;border-radius:8px;padding:12px;flex:1;min-width:min(320px,100%);margin-bottom:10px}
+  .box h2{font-size:14px;margin:0 0 8px}
+  .rola{max-height:460px;overflow:auto}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  th,td{text-align:left;padding:4px 8px;border-bottom:1px solid #334155;white-space:nowrap}
+  th{position:sticky;top:0;background:#1e293b;color:#94a3b8;z-index:1}
+  td.n,th.n{text-align:right}
+  .barra{display:grid;grid-template-columns:minmax(120px,230px) 1fr 80px;gap:8px;align-items:center;margin:3px 0;font-size:12px}
+  .barra i{display:block;height:14px;background:#38bdf8;border-radius:3px;min-width:1px}
+  .g{display:grid;grid-template-columns:90px 1fr;align-items:center;border-bottom:1px solid #334155;font-size:11px;height:22px}
+  .g div{position:relative;height:14px}
+  .g i{position:absolute;top:0;height:14px;background:#2b7099;border-radius:3px;min-width:3px}
+  .g .ano{position:absolute;top:0;color:#94a3b8;border-left:1px solid #475569;padding-left:3px}
+  svg text{fill:#94a3b8;font-size:11px}
+  .clica{cursor:pointer} .clica:hover{background:#334155}
+  @media(max-width:600px){.barra{grid-template-columns:minmax(90px,38%) 1fr 56px}}
+  .trilha{margin:0 0 10px;color:#94a3b8;font-size:13px} .trilha a{color:#38bdf8;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="titulo">Painel do Coordenador</h1><p id="sub"></p></div>
+  <nav id="nav"></nav>
+</header>
+<div class="filtros" id="filtros"></div>
+<main id="corpo"></main>
+
+<script src="dados.js"></script>
+<script>
+const PAGINAS = {
+  Projetos: ['Carteira de projetos', 'Quantos projetos estão ativos e onde eles se concentram'],
+  Timesheet: ['Horas apropriadas', 'Onde a equipe gastou tempo, por disciplina'],
+  Detalhes: ['Detalhes do projeto', 'Avanço, documentos e prazo'],
+  Cronograma: ['Cronograma dos projetos', 'Quando cada projeto começa e termina'],
+  Viagens: ['Viagens 2022 e 2023', 'Quem viajou, para qual cliente e quanto custou']
+};
+let pagina = 'Projetos';
+// Caminho do drill em cada página: os valores clicados, do primeiro nível ao último.
+const T = { Projetos: [], Timesheet: [], Detalhes: [] };
+const F = { status: 'ATIVOS', ano: '2022 e 2023', cc: 'CC0001', unidade: 'Todas', cliente: 'Todos', contrato: 'Todos' };
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const soma = (linhas, i) => linhas.reduce((t, r) => t + (Number(r[i]) || 0), 0);
+const unicos = (linhas, i) => [...new Set(linhas.map(r => String(r[i])).filter(v => v !== ''))].sort();
+const num = (v, casas = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const hm = min => { const m = Math.round(min); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+const data = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
+const reais = v => v === '' ? '' : 'R$ ' + num(Number(v), 2);
+
+const cards = lista => '<div class="cards">' + lista.map(([r, v]) => `<div class="card"><b>${v}</b><span>${r}</span></div>`).join('') + '</div>';
+const box = (titulo, html) => `<div class="box"><h2>${titulo}</h2>${html}</div>`;
+const acao = (a, v) => a ? ` class="clica" data-a="${a}" data-v="${esc(v)}"` : '';
+const trilha = (raiz, passos) => passos.length ? '<p class="trilha"><a data-a="volta" data-v="0">' + raiz + '</a>' +
+  passos.map((p, i) => ' › ' + (i === passos.length - 1 ? esc(p) : `<a data-a="volta" data-v="${i + 1}">${esc(p)}</a>`)).join('') + '</p>' : '';
+function barras(pares, formato, a) {
+  const max = Math.max(1, ...pares.map(p => p[1]));
+  return pares.map(([r, v]) => `<div${a ? acao(a, r).replace('class="', 'class="barra ') : ' class="barra"'}><span>${esc(r)}</span><span><i style="width:${100 * v / max}%"></i></span><span>${formato(v)}</span></div>`).join('');
+}
+function tabela(titulos, linhas, numericas = [], a) {
+  const cls = i => numericas.includes(i) ? ' class="n"' : '';
+  return '<div class="rola"><table><tr>' + titulos.map((t, i) => `<th${cls(i)}>${t}</th>`).join('') + '</tr>' +
+    linhas.map(l => '<tr' + acao(a, l[0]) + '>' + l.map((v, i) => `<td${cls(i)}>${esc(v)}</td>`).join('') + '</tr>').join('') + '</table></div>';
+}
+function filtro(chave, rotulo, opcoes) {
+  return `<label>${rotulo}<select data-f="${chave}">` +
+    opcoes.map(o => `<option${o === F[chave] ? ' selected' : ''}>${esc(o)}</option>`).join('') + '</select></label>';
+}
+
+const RENDER = {
+  Projetos() {
+    const l = D.projetos.filter(r => r[3] === F.status);
+    const unidades = unicos(l, 4).map(u => [u, l.filter(r => r[4] === u).length]).sort((a, b) => b[1] - a[1]);
+    const [unidade] = T.Projetos;
+    const lista = unidade ? l.filter(r => r[4] === unidade) : l;
+    return [filtro('status', 'Status', unicos(D.projetos, 3)),
+      trilha('Todas as unidades', T.Projetos) +
+      cards([['Projetos', num(lista.length)], ['Unidades atendidas', num(unicos(lista, 4).length)]]) +
+      '<div class="duas">' + box('Projetos por unidade (clique para filtrar)', barras(unidades, num, 'unidade')) +
+      box('Projetos (clique para abrir os detalhes)', tabela(['Centro de Custo', 'Cliente', 'Unidade', 'Status', 'Coordenador', 'Planejador'],
+        lista.map(r => [r[0], r[1], r[4], r[2], r[5], r[6]]), [], 'cc')) + '</div>'];
+  },
+  Timesheet() {
+    const [de, ate] = { '2022 e 2023': ['2022', '2023'], '2022': ['2022', '2022'], '2023': ['2023', '2023'], 'Todos': ['0000', '9999'] }[F.ano];
+    const l = D.horas.filter(r => { const a = String(r[0]).slice(0, 4); return a >= de && a <= ate; });
+    const niveis = [['disciplina', 2], ['colaborador', 3], ['documento', 4]];
+    let sel = l;
+    T.Timesheet.forEach((v, i) => { sel = sel.filter(r => String(r[niveis[i][1]] || '(sem informação)') === v); });
+    const nivel = niveis[T.Timesheet.length];
+    let quadro;
+    if (nivel) {
+      const total = new Map();
+      sel.forEach(r => { const k = String(r[nivel[1]] || '(sem informação)'); total.set(k, (total.get(k) || 0) + (Number(r[6]) || 0)); });
+      const pares = [...total].sort((a, b) => nivel[1] === 2 ? a[0].localeCompare(b[0]) : b[1] - a[1]);
+      quadro = box('Horas por ' + nivel[0] + ' (clique para detalhar)', barras(pares, hm, 'horas'));
+    } else {
+      quadro = box('Lançamentos', tabela(['Data', 'Centro de Custo', 'Tipo de documento', 'Horas'],
+        [...sel].sort((a, b) => String(a[0]).localeCompare(String(b[0]))).map(r => [data(r[0]), r[1], r[5], hm(r[6])]), [3]));
+    }
+    return [filtro('ano', 'Ano', ['2022 e 2023', '2022', '2023', 'Todos']),
+      trilha('Todas as disciplinas', T.Timesheet) +
+      cards([['Colaboradores', num(unicos(sel, 3).length)], ['Total de horas', hm(soma(sel, 6))], ['Documentos', num(unicos(sel, 4).length)]]) +
+      quadro];
+  },
+  Detalhes() {
+    const p = D.projetos.find(r => r[0] === F.cc) || [];
+    const l = D.ld.filter(r => r[0] === F.cc);
+    const reservado = l.filter(r => r[3] === 'Reservado' || r[3] === 'Retirado');
+    const porStatus = unicos(l, 3).map(s => { const x = l.filter(r => r[3] === s); return [s, soma(x, 7) + soma(x, 8)]; });
+    return [filtro('cc', 'Centro de Custo', D.projetos.map(r => String(r[0]))),
+      `<p>Cliente: <b>${esc(p[1] || '')}</b> · Status: <b>${esc(p[2] || '')}</b></p>` +
+      cards([['Horas apropriadas', hm(soma(D.horas.filter(r => r[1] === F.cc), 6))], ['A1 Eq BL', num(soma(l, 5), 2)],
+        ['A1 Eq realizado', num(soma(l, 7), 2)], ['A1 a realizar', num(soma(l, 8), 2)],
+        ['Reservado e retirado', num(soma(reservado, 7) + soma(reservado, 8), 2)]]) +
+      '<div class="duas">' + box('Curva S (A1 equivalente acumulado)', curvaS(l)) +
+      box('A1 Eq por status (clique para ver os documentos)', barras(porStatus, v => num(v, 2), 'status')) + '</div>' +
+      (T.Detalhes[0] ? trilha('Todos os status', T.Detalhes) + box('Documentos',
+        tabela(['Documento', 'Disciplina', 'A1 realizado', 'A1 a realizar', 'Reprogramada'],
+          l.filter(r => r[3] === T.Detalhes[0]).map(r => [r[2], r[1], num(Number(r[7]) || 0, 2), num(Number(r[8]) || 0, 2), data(r[9])]), [2, 3])) : '')];
+  },
+  Cronograma() {
+    const l = D.projetos.filter(r => r[3] === F.status && (F.unidade === 'Todas' || r[4] === F.unidade) && r[7])
+      .sort((a, b) => a[7].localeCompare(b[7]));
+    const filtros = filtro('status', 'Status', unicos(D.projetos, 3)) + filtro('unidade', 'Unidade', ['Todas', ...unicos(D.projetos, 4)]);
+    if (!l.length) return [filtros, box('Cronograma', 'Nenhum projeto com data de início para este filtro.')];
+    const t = s => new Date(s + 'T00:00:00').getTime();
+    const ini = t(l[0][7].slice(0, 4) + '-01-01');
+    const ultimo = Math.max(...l.map(r => t(r[8] || r[7])));
+    const fim = t((new Date(ultimo).getFullYear() + 1) + '-01-01');
+    const pos = v => 100 * (v - ini) / (fim - ini);
+    let anos = '';
+    for (let a = new Date(ini).getFullYear(); t(a + '-01-01') < fim; a++) anos += `<span class="ano" style="left:${pos(t(a + '-01-01'))}%">${a}</span>`;
+    const linhas = l.map(r => `<div class="g clica" data-a="cc" data-v="${esc(r[0])}"><span>${esc(r[0])}</span><div><i title="${data(r[7])} a ${data(r[8])}" style="left:${pos(t(r[7]))}%;width:${pos(t(r[8] || r[7])) - pos(t(r[7]))}%"></i></div></div>`).join('');
+    return [filtros, box(l.length + ' projetos (passe o mouse para ver as datas, clique para abrir)', `<div class="g"><span></span><div>${anos}</div></div><div class="rola">${linhas}</div>`)];
+  },
+  Viagens() {
+    const l = D.viagens.filter(r => (F.cliente === 'Todos' || r[2] === F.cliente) && (F.contrato === 'Todos' || r[1] === F.contrato))
+      .sort((a, b) => String(b[5]).localeCompare(String(a[5])));
+    return [filtro('cliente', 'Cliente', ['Todos', ...unicos(D.viagens, 2)]) + filtro('contrato', 'Contrato', ['Todos', ...unicos(D.viagens, 1)]),
+      cards([['Viagens', num(unicos(l, 0).length)], ['Custo total', reais(soma(l, 10))], ['Pessoas', num(unicos(l, 7).length)]]) +
+      box('Viagens', tabela(['Nº viagem', 'Contrato', 'Cliente', 'Motivo', 'Saída', 'Retorno', 'Reembolso', 'Nome', 'Disciplina', 'Local', 'Total'],
+        l.map(r => [r[0], r[1], r[2], r[3], data(r[4]), data(r[5]), r[6], r[7], r[8], r[9], reais(r[10])]), [10]))];
+  }
+};
+
+/** Linhas acumuladas: linha de base (data BL) e realizado (data do realizado), mês a mês. */
+function curvaS(l) {
+  const meses = [...new Set(l.flatMap(r => [r[4], r[6]]).filter(Boolean).map(s => s.slice(0, 7)))].sort();
+  if (!meses.length) return 'Sem datas para este centro de custo.';
+  const todos = [];
+  let [a, m] = meses[0].split('-').map(Number);
+  for (let k = meses[0]; k <= meses[meses.length - 1]; k = a + '-' + String(m).padStart(2, '0')) {
+    todos.push(k);
+    if (++m > 12) { m = 1; a++; }
+  }
+  const acumulado = (iData, iValor) => {
+    let t = 0;
+    return todos.map(k => t += soma(l.filter(r => String(r[iData]).slice(0, 7) === k), iValor));
+  };
+  const series = [['Linha de base', '#94a3b8', acumulado(4, 5)], ['Realizado', '#38bdf8', acumulado(6, 7)]];
+  const max = Math.max(1, ...series.flatMap(s => s[2]));
+  const x = i => 50 + (todos.length === 1 ? 250 : 500 * i / (todos.length - 1));
+  const y = v => 210 - 180 * v / max;
+  const passo = Math.max(1, Math.ceil(todos.length / 8));
+  return '<svg viewBox="0 0 580 250" width="100%">' +
+    [0, .5, 1].map(f => `<line x1="50" x2="550" y1="${y(max * f)}" y2="${y(max * f)}" stroke="#334155"/><text x="44" y="${y(max * f) + 4}" text-anchor="end">${num(max * f, 1)}</text>`).join('') +
+    series.map(s => `<polyline fill="none" stroke="${s[1]}" stroke-width="2" points="${s[2].map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>` +
+      s[2].map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${s[1]}"><title>${s[0]} ${todos[i]}: ${num(v, 2)}</title></circle>`).join('')).join('') +
+    todos.map((k, i) => i % passo ? '' : `<text x="${x(i)}" y="228" text-anchor="middle">${k.slice(5)}/${k.slice(2, 4)}</text>`).join('') +
+    series.map((s, i) => `<rect x="${180 + i * 130}" y="238" width="10" height="10" fill="${s[1]}"/><text x="${195 + i * 130}" y="247">${s[0]}</text>`).join('') +
+    '</svg>';
+}
+
+function desenhar() {
+  $('titulo').textContent = PAGINAS[pagina][0];
+  $('sub').textContent = PAGINAS[pagina][1];
+  $('nav').innerHTML = Object.keys(PAGINAS).map(p => `<button class="${p === pagina ? 'on' : ''}" data-p="${p}">${p}</button>`).join('');
+  const [filtros, corpo] = RENDER[pagina]();
+  $('filtros').innerHTML = filtros;
+  $('corpo').innerHTML = corpo;
+}
+$('nav').addEventListener('click', e => { if (e.target.dataset.p) { pagina = e.target.dataset.p; desenhar(); } });
+$('filtros').addEventListener('change', e => {
+  F[e.target.dataset.f] = e.target.value;
+  if (T[pagina]) T[pagina].length = 0;
+  desenhar();
+});
+$('corpo').addEventListener('click', e => {
+  const alvo = e.target.closest('[data-a]');
+  if (!alvo) return;
+  const { a, v } = alvo.dataset;
+  if (a === 'volta') T[pagina].length = Number(v);
+  else if (a === 'horas') T.Timesheet.push(v);
+  else if (a === 'unidade') T.Projetos = [v];
+  else if (a === 'status') T.Detalhes = [v];
+  else if (a === 'cc') { F.cc = v; T.Detalhes.length = 0; pagina = 'Detalhes'; scrollTo(0, 0); }
+  desenhar();
+});
+desenhar();
+</script>
+</body>
+</html>
