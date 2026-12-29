@@ -64,12 +64,42 @@
     overflow-wrap:anywhere}
   footer .in{display:inline-block;margin-top:24px}
 
-  @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+  /* painel retrátil dos projetos */
+  body{--gaveta:56vw;transition:padding .35s ease}
+  .gaveta{position:fixed;inset:0 0 0 auto;width:var(--gaveta);z-index:10;display:flex;flex-direction:column;
+    background:#fff;border-left:1px solid #dcdcdc;box-shadow:-12px 0 36px rgba(0,0,0,.1);outline:none;
+    transform:translateX(105%);visibility:hidden;transition:transform .35s ease,width .35s ease,visibility 0s .35s}
+  .gaveta.aberta{transform:none;visibility:visible;transition:transform .35s ease,width .35s ease}
+  .gaveta.larga{width:94vw}
+  .barra{display:flex;justify-content:flex-end;gap:22px;padding:14px 28px;border-bottom:1px solid #e8e8e8}
+  .barra button,.puxador{font:500 .95rem 'Space Grotesk',sans-serif;color:#141414;background:none;border:0;
+    cursor:pointer;padding:6px 0}
+  .barra button:hover{text-decoration:underline;text-underline-offset:5px}
+  #voltar{margin-right:auto}
+  .conteudo{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:36px 40px 48px}
+  .project{display:none}
+  .project.on{display:block;animation:in .4s ease}
+  .project h1{font-size:clamp(1.6rem,3vw,2.2rem)}
+  #demo{flex:1;width:100%;border:0}
+  .puxador{position:fixed;right:0;top:50%;z-index:10;transform:translateY(-50%);writing-mode:vertical-rl;
+    background:#141414;color:#fff;padding:20px 11px}
+  .puxador:hover{background:#3a3a3a}
+  [hidden]{display:none!important}
+  .tile.ativo{outline:3px solid #141414;outline-offset:3px}
+  @media(min-width:901px){
+    body.com-gaveta{padding-right:var(--gaveta)}
+    .com-gaveta .grid{grid-template-columns:repeat(2,1fr)}
+    .com-gaveta .tile span{font-size:.85rem}
+  }
+
+  @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)} body{--gaveta:100vw} .gaveta.larga{width:100vw}}
   @media(max-width:600px){
     .grid{grid-template-columns:1fr}
     .tile span{opacity:1;place-items:end start;font-size:.95rem;padding:14px;
       background:linear-gradient(transparent 45%,rgba(0,0,0,.75))}
     .job{grid-template-columns:1fr;gap:2px}
+    .conteudo{padding:26px 20px 40px}
+    .barra{padding:12px 20px;gap:18px}
   }
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -87,96 +117,14 @@
 <main>
   <section class="view" id="portfolio">
     <div class="grid">
-      <a class="tile" href="#escola" target="_blank" rel="noopener"><img src="img/escola.png" alt=""><span>Painel de gestão escolar</span></a>
-      <a class="tile" href="#bloqueio" target="_blank" rel="noopener"><img src="img/bloqueio.svg" alt=""><span>Matrizes de bloqueio</span></a>
-      <a class="tile" href="#powerbi" target="_blank" rel="noopener"><img src="img/powerbi.svg" alt=""><span>Dashboards em Power BI</span></a>
-      <a class="tile" href="#contratos" target="_blank" rel="noopener"><img src="img/contratos.svg" alt=""><span>Gestão de contratos</span></a>
-      <a class="tile" href="#receitas" target="_blank" rel="noopener"><img src="img/receitas.png" alt=""><span>Impressão de receitas</span></a>
-      <a class="tile" href="#vagas" target="_blank" rel="noopener"><img src="img/vagas.svg" alt=""><span>Controle de vagas</span></a>
+      <a class="tile" href="#escola"><img src="img/escola.png" alt=""><span>Painel de gestão escolar</span></a>
+      <a class="tile" href="#bloqueio"><img src="img/bloqueio.svg" alt=""><span>Matrizes de bloqueio</span></a>
+      <a class="tile" href="#powerbi"><img src="img/powerbi.svg" alt=""><span>Dashboards em Power BI</span></a>
+      <a class="tile" href="#contratos"><img src="img/contratos.svg" alt=""><span>Gestão de contratos</span></a>
+      <a class="tile" href="#receitas"><img src="img/receitas.png" alt=""><span>Impressão de receitas</span></a>
+      <a class="tile" href="#vagas"><img src="img/vagas.svg" alt=""><span>Controle de vagas</span></a>
     </div>
   </section>
-
-  <article class="view page project" id="escola">
-    <h1>Painel de gestão escolar</h1>
-    <p>Painel web para a secretaria e a equipe de uma escola municipal de Ensino Fundamental. Reúne em uma só tela o que antes ficava espalhado entre o sistema da rede de ensino, planilhas e documentos feitos à mão.</p>
-    <ul>
-      <li>Consulta de alunos com filtros, ficha, resumos e exportação.</li>
-      <li>Declarações, histórico, matrícula, certificados e carteirinhas em PDF.</li>
-      <li>Frequência, notas, horários, calendário e atestados.</li>
-      <li>Formulários públicos e permissões por pessoa, aba e turma.</li>
-    </ul>
-    <p class="tools">Google Apps Script · Planilhas, Drive, Docs e Agenda · HTML, CSS e JavaScript</p>
-    <a class="btn" href="escola-demo/index.html" target="_blank" rel="noopener">Abrir o painel</a>
-    <figure><a href="escola-demo/index.html" target="_blank" rel="noopener"><img src="img/escola.png" alt="Abrir o painel escolar em modo de demonstração"></a><figcaption>Clique na imagem para abrir o painel. Nomes e dados inventados.</figcaption></figure>
-  </article>
-
-  <article class="view page project" id="bloqueio">
-    <h1>Matrizes de bloqueio</h1>
-    <p>Aplicativo web para consultar matrizes e pontos de bloqueio em um só lugar, com acesso controlado.</p>
-    <ul>
-      <li>Busca de equipamentos por TAG.</li>
-      <li>Plano de ação e observações.</li>
-      <li>Impressão e exportação para Google Planilhas.</li>
-      <li>Login, permissões e registro de quem fez o quê.</li>
-    </ul>
-    <p class="tools">Google Apps Script · Google Planilhas · HTML e JavaScript</p>
-    <figure><img src="img/bloqueio.svg" alt="Ilustração de uma matriz de bloqueio"><figcaption>Imagem ilustrativa.</figcaption></figure>
-  </article>
-
-  <article class="view page project" id="powerbi">
-    <h1>Dashboards em Power BI</h1>
-    <p>Estruturação de controles e informações, transformando dados brutos em painéis visuais e interativos que apoiam decisões estratégicas.</p>
-    <ul>
-      <li>Relatórios e dashboards a partir de diversas fontes de dados.</li>
-      <li>Monitoramento de indicadores, medições e avanço físico-financeiro.</li>
-      <li>Interface com times multidisciplinares.</li>
-    </ul>
-    <p class="tools">Power BI · Power Query · Linguagem M · Excel</p>
-    <figure>
-      <iframe class="painel" title="Painel de gestão de projetos em Power BI (demonstração)" loading="lazy" allowfullscreen
-        src="https://app.powerbi.com/view?r=eyJrIjoiOGI3ZDM5ZGQtYjY0Zi00Y2RiLWE1ZmEtZDVjZmI5NjM5YjIzIiwidCI6ImRkM2Y2Nzc3LTRhMjUtNGI1ZS05ZmI0LTQ4YTBiZjk0OTFiMCJ9"></iframe>
-      <figcaption>Versão de demonstração: nomes e dados fictícios. <a href="https://app.powerbi.com/view?r=eyJrIjoiOGI3ZDM5ZGQtYjY0Zi00Y2RiLWE1ZmEtZDVjZmI5NjM5YjIzIiwidCI6ImRkM2Y2Nzc3LTRhMjUtNGI1ZS05ZmI0LTQ4YTBiZjk0OTFiMCJ9" target="_blank" rel="noopener"><u>Abrir em tela cheia</u></a></figcaption>
-    </figure>
-  </article>
-
-  <article class="view page project" id="contratos">
-    <h1>Gestão de contratos</h1>
-    <p>Gestão de contratos de curto, médio e longo prazo, com valores acima de R$ 15 milhões, para clientes como Vale e Kinross.</p>
-    <ul>
-      <li>Controle de saldos, cláusulas, prazos, aditivos e reajustes.</li>
-      <li>Indicadores, medições e relatórios em Excel e Power BI.</li>
-      <li>ARTs, atestados técnicos e atendimento à ISO 9001.</li>
-      <li>Site e controles em Microsoft SharePoint.</li>
-    </ul>
-    <p class="tools">Power BI · Excel · SharePoint</p>
-    <figure><img src="img/contratos.svg" alt="Ilustração de acompanhamento de contratos"><figcaption>Imagem ilustrativa.</figcaption></figure>
-  </article>
-
-  <article class="view page project" id="receitas">
-    <h1>Impressão de receitas</h1>
-    <p>Página para uma unidade de saúde buscar o paciente e imprimir a receita no layout oficial, sem precisar abrir a planilha.</p>
-    <ul>
-      <li>Busca por nome ou número do cartão, sem diferenciar acentos.</li>
-      <li>Edição, renovação e aviso de receitas vencidas ou perto de vencer.</li>
-      <li>Impressão em duas vias, com a folha inteira na tela antes de imprimir.</li>
-      <li>Acesso restrito a quem tem permissão na planilha.</li>
-    </ul>
-    <p class="tools">Google Apps Script · Google Planilhas · HTML</p>
-    <a class="btn" href="receitas-demo/index.html" target="_blank" rel="noopener">Abrir demonstração</a>
-    <figure><img src="img/receitas.png" alt="Tela de impressão de receitas em modo de demonstração"><figcaption>Versão de demonstração: nomes e dados inventados.</figcaption></figure>
-  </article>
-
-  <article class="view page project" id="vagas">
-    <h1>Controle de vagas</h1>
-    <p>Aplicativo pessoal para acompanhar candidaturas a vagas de emprego, do envio do currículo ao retorno.</p>
-    <ul>
-      <li>Busca de vagas integrada ao Sólides Vagas.</li>
-      <li>Assistente de IA com Gemini.</li>
-      <li>Envio de currículo por Gmail e WhatsApp.</li>
-    </ul>
-    <p class="tools">Google Apps Script · Google Planilhas e Drive · Gemini</p>
-    <figure><img src="img/vagas.svg" alt="Ilustração de um quadro de candidaturas"><figcaption>Imagem ilustrativa.</figcaption></figure>
-  </article>
 
   <section class="view page" id="sobre">
     <h1>Olá, eu sou a Viviane</h1>
@@ -220,6 +168,100 @@
   </section>
 </main>
 
+<aside class="gaveta" id="gaveta" aria-label="Projeto" tabindex="-1" inert>
+  <div class="barra">
+    <button type="button" id="voltar" hidden>← Voltar ao projeto</button>
+    <button type="button" id="recolher">Recolher →</button>
+    <button type="button" id="fechar">Fechar ✕</button>
+  </div>
+  <div class="conteudo" id="conteudo">
+  <article class="project" id="escola">
+    <h1>Painel de gestão escolar</h1>
+    <p>Painel web para a secretaria e a equipe de uma escola municipal de Ensino Fundamental. Reúne em uma só tela o que antes ficava espalhado entre o sistema da rede de ensino, planilhas e documentos feitos à mão.</p>
+    <ul>
+      <li>Consulta de alunos com filtros, ficha, resumos e exportação.</li>
+      <li>Declarações, histórico, matrícula, certificados e carteirinhas em PDF.</li>
+      <li>Frequência, notas, horários, calendário e atestados.</li>
+      <li>Formulários públicos e permissões por pessoa, aba e turma.</li>
+    </ul>
+    <p class="tools">Google Apps Script · Planilhas, Drive, Docs e Agenda · HTML, CSS e JavaScript</p>
+    <a class="btn" href="escola-demo/index.html" data-demo>Abrir o painel</a>
+    <figure><a href="escola-demo/index.html" data-demo><img src="img/escola.png" alt="Abrir o painel escolar em modo de demonstração"></a><figcaption>Clique na imagem para abrir o painel. Nomes e dados inventados.</figcaption></figure>
+  </article>
+
+  <article class="project" id="bloqueio">
+    <h1>Matrizes de bloqueio</h1>
+    <p>Aplicativo web para consultar matrizes e pontos de bloqueio em um só lugar, com acesso controlado.</p>
+    <ul>
+      <li>Busca de equipamentos por TAG.</li>
+      <li>Plano de ação e observações.</li>
+      <li>Impressão e exportação para Google Planilhas.</li>
+      <li>Login, permissões e registro de quem fez o quê.</li>
+    </ul>
+    <p class="tools">Google Apps Script · Google Planilhas · HTML e JavaScript</p>
+    <figure><img src="img/bloqueio.svg" alt="Ilustração de uma matriz de bloqueio"><figcaption>Imagem ilustrativa.</figcaption></figure>
+  </article>
+
+  <article class="project" id="powerbi">
+    <h1>Dashboards em Power BI</h1>
+    <p>Estruturação de controles e informações, transformando dados brutos em painéis visuais e interativos que apoiam decisões estratégicas.</p>
+    <ul>
+      <li>Relatórios e dashboards a partir de diversas fontes de dados.</li>
+      <li>Monitoramento de indicadores, medições e avanço físico-financeiro.</li>
+      <li>Interface com times multidisciplinares.</li>
+    </ul>
+    <p class="tools">Power BI · Power Query · Linguagem M · Excel</p>
+    <figure>
+      <iframe class="painel" title="Painel de gestão de projetos em Power BI (demonstração)" loading="lazy" allowfullscreen
+        src="https://app.powerbi.com/view?r=eyJrIjoiOGI3ZDM5ZGQtYjY0Zi00Y2RiLWE1ZmEtZDVjZmI5NjM5YjIzIiwidCI6ImRkM2Y2Nzc3LTRhMjUtNGI1ZS05ZmI0LTQ4YTBiZjk0OTFiMCJ9"></iframe>
+      <figcaption>Versão de demonstração: nomes e dados fictícios. <a href="https://app.powerbi.com/view?r=eyJrIjoiOGI3ZDM5ZGQtYjY0Zi00Y2RiLWE1ZmEtZDVjZmI5NjM5YjIzIiwidCI6ImRkM2Y2Nzc3LTRhMjUtNGI1ZS05ZmI0LTQ4YTBiZjk0OTFiMCJ9" target="_blank" rel="noopener"><u>Abrir em tela cheia</u></a></figcaption>
+    </figure>
+  </article>
+
+  <article class="project" id="contratos">
+    <h1>Gestão de contratos</h1>
+    <p>Gestão de contratos de curto, médio e longo prazo, com valores acima de R$ 15 milhões, para clientes como Vale e Kinross.</p>
+    <ul>
+      <li>Controle de saldos, cláusulas, prazos, aditivos e reajustes.</li>
+      <li>Indicadores, medições e relatórios em Excel e Power BI.</li>
+      <li>ARTs, atestados técnicos e atendimento à ISO 9001.</li>
+      <li>Site e controles em Microsoft SharePoint.</li>
+    </ul>
+    <p class="tools">Power BI · Excel · SharePoint</p>
+    <figure><img src="img/contratos.svg" alt="Ilustração de acompanhamento de contratos"><figcaption>Imagem ilustrativa.</figcaption></figure>
+  </article>
+
+  <article class="project" id="receitas">
+    <h1>Impressão de receitas</h1>
+    <p>Página para uma unidade de saúde buscar o paciente e imprimir a receita no layout oficial, sem precisar abrir a planilha.</p>
+    <ul>
+      <li>Busca por nome ou número do cartão, sem diferenciar acentos.</li>
+      <li>Edição, renovação e aviso de receitas vencidas ou perto de vencer.</li>
+      <li>Impressão em duas vias, com a folha inteira na tela antes de imprimir.</li>
+      <li>Acesso restrito a quem tem permissão na planilha.</li>
+    </ul>
+    <p class="tools">Google Apps Script · Google Planilhas · HTML</p>
+    <a class="btn" href="receitas-demo/index.html" data-demo>Abrir demonstração</a>
+    <figure><img src="img/receitas.png" alt="Tela de impressão de receitas em modo de demonstração"><figcaption>Versão de demonstração: nomes e dados inventados.</figcaption></figure>
+  </article>
+
+  <article class="project" id="vagas">
+    <h1>Controle de vagas</h1>
+    <p>Aplicativo pessoal para acompanhar candidaturas a vagas de emprego, do envio do currículo ao retorno.</p>
+    <ul>
+      <li>Busca de vagas integrada ao Sólides Vagas.</li>
+      <li>Assistente de IA com Gemini.</li>
+      <li>Envio de currículo por Gmail e WhatsApp.</li>
+    </ul>
+    <p class="tools">Google Apps Script · Google Planilhas e Drive · Gemini</p>
+    <figure><img src="img/vagas.svg" alt="Ilustração de um quadro de candidaturas"><figcaption>Imagem ilustrativa.</figcaption></figure>
+  </article>
+  </div>
+  <iframe id="demo" title="Demonstração" hidden
+    sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox"></iframe>
+</aside>
+<button type="button" class="puxador" id="puxador" aria-controls="gaveta" hidden>← <span></span></button>
+
 <footer>
   <a class="mail" href="mailto:vivianemarquespaiva@gmail.com">vivianemarquespaiva@gmail.com</a>
   <a class="in" href="https://www.linkedin.com/in/viviengcivil" target="_blank" rel="noopener" aria-label="LinkedIn">
@@ -236,15 +278,75 @@
     p.insertAdjacentHTML('beforeend', `<div class="pager">${link(ant, '← ', '')}${link(prox, '', ' →')}</div>`);
   });
 
+  const $ = id => document.getElementById(id);
+  const gaveta = $('gaveta'), conteudo = $('conteudo'), demo = $('demo'), puxador = $('puxador');
+  let atual = null;
+
+  function sairDaDemo() {
+    demo.hidden = true;
+    demo.removeAttribute('src');
+    conteudo.hidden = false;
+    $('voltar').hidden = true;
+    gaveta.classList.remove('larga');
+  }
+  function abrirDemo(url) {
+    demo.src = url;
+    demo.hidden = false;
+    conteudo.hidden = true;
+    $('voltar').hidden = false;
+    gaveta.classList.add('larga');
+  }
+  // recolhido: o painel sai da tela, mas o projeto (ou a demonstração) continua como estava
+  function estado(aberta) {
+    gaveta.classList.toggle('aberta', aberta);
+    gaveta.inert = !aberta;
+    document.body.classList.toggle('com-gaveta', aberta);
+    puxador.hidden = aberta || !atual;
+  }
+
   function mostrar() {
-    const view = document.getElementById(location.hash.slice(1));
-    const alvo = view && view.classList.contains('view') ? view : document.getElementById('portfolio');
-    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v === alvo));
-    const aba = alvo.id === 'sobre' ? 'sobre' : 'portfolio';
-    document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === aba));
+    const alvo = $(location.hash.slice(1));
+    const projeto = projetos.includes(alvo) ? alvo : null;
+    if (projeto !== atual) {
+      sairDaDemo();
+      atual = projeto;
+      projetos.forEach(p => p.classList.toggle('on', p === projeto));
+      document.querySelectorAll('.tile').forEach(t => t.classList.toggle('ativo', !!projeto && t.hash === '#' + projeto.id));
+      if (projeto) puxador.querySelector('span').textContent = projeto.querySelector('h1').textContent;
+      conteudo.scrollTop = 0;
+    }
+    estado(!!projeto);
+    if (projeto) gaveta.focus({ preventScroll: true });
+
+    const antes = document.querySelector('.view.on');
+    const view = projeto ? antes || $('portfolio') : alvo && alvo.classList.contains('view') ? alvo : $('portfolio');
+    if (view === antes) return;
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v === view));
+    document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === view.id));
     scrollTo(0, 0);
   }
-  addEventListener('hashchange', mostrar);
+  function ir(hash) {
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    mostrar();
+  }
+  function fechar() {
+    const tile = atual && document.querySelector(`.tile[href="#${atual.id}"]`);
+    ir('#' + document.querySelector('.view.on').id);
+    if (tile) tile.focus({ preventScroll: true });
+  }
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if ('demo' in a.dataset) { e.preventDefault(); abrirDemo(a.href); }
+    else if ((a.getAttribute('href') || '').startsWith('#')) { e.preventDefault(); ir(a.hash); }
+  });
+  $('voltar').onclick = sairDaDemo;
+  $('fechar').onclick = fechar;
+  $('recolher').onclick = () => { estado(false); puxador.focus({ preventScroll: true }); };
+  puxador.onclick = () => { estado(true); gaveta.focus({ preventScroll: true }); };
+  addEventListener('keydown', e => { if (e.key === 'Escape' && gaveta.classList.contains('aberta')) fechar(); });
+  addEventListener('popstate', mostrar);
   mostrar();
 </script>
 </body>
